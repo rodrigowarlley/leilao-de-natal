@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leilão de Natal: nova mesa</title>
+<meta name="claude:search" content="Mesa de controle de um leilão de Natal com dinheiro fictício. O leiloeiro monta os kits de cédulas, repartindo as notas ou criando kits iguais, conduz sorteio, lances, vencedor e pagamento em uma só tela vinho com o preço em destaque, vê o que está na TV, confere se o kit paga o valor sem troco e exporta a auditoria. Também abre como tela da TV.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600;700&family=Bricolage+Grotesque:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a0a0e);--ink:light-dark(#2a0d13,#f8e9e6);--mu:light-dark(#74525a,#c9a5aa);--ln:light-dark(#e6d3d4,#4b262e);--soft:light-dark(#fbf1ef,#29121a);--wine:light-dark(#7d1023,#5b0c1a);--wine2:light-dark(#680b1b,#460813);--link:light-dark(#7d1023,#ffb3b8);--gold:#ffd35a;--ok:light-dark(#0b6b45,#6fdca6);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);box-sizing:border-box}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+#tv{font:15px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+main,main *,dialog,dialog *{box-sizing:border-box;min-width:0}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+main h1,main h2,main h3,.num{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+main h1{font-size:26px}main h2{font-size:34px}main h3{font-size:24px;margin-bottom:8px}main p{margin:8px 0}
+main button,main input,main textarea,main select,dialog button{font:inherit;color:inherit;background:transparent;border:1.5px solid var(--ln);border-radius:8px;min-height:44px;padding:8px 14px}
+main button,dialog button{cursor:pointer;font-weight:600}main button:disabled{opacity:.42;cursor:default}
+main :focus-visible,dialog :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.painel :focus-visible,dialog :focus-visible{outline-color:var(--link)}
+label{display:grid;gap:4px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
+.mu{color:var(--mu)}
+.topo{background:var(--wine2);color:#fff}.topo .w{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding-block:10px}
+.topo h1{margin-right:auto}.topo button{border-color:#ffffff66}#st{color:#ffdcd9;font-size:15px}
+.palco{background:var(--wine);color:#fff}.palco .mu{color:#ffd2d0}
+.palco .w{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(24px,4vw,56px);padding-block:22px 30px}
+.palco button,.palco input,.palco select{border-color:#ffffff70}
+.palco input,.palco select{background:#fff;color:#2a0d13;border-color:#fff}.palco input::placeholder{color:#8b6a70}
+.palco button.p{background:#fff;color:#7d1023;border-color:#fff}
+.palco button.g{background:var(--gold);color:#2a0d13;border-color:var(--gold);font-size:20px;padding-inline:24px}
+.passos{display:flex;flex-wrap:wrap;list-style:none;margin:0 0 20px;padding:0;gap:4px 22px;font-size:15px;color:#ffc9c8}
+.passos li{padding-bottom:4px;border-bottom:3px solid transparent}.passos [aria-current]{color:#fff;font-weight:700;border-color:var(--gold)}
+.preco{font-size:clamp(76px,12vw,156px);line-height:.95;overflow-wrap:anywhere;margin:6px 0 4px}.preco.nada{font-size:clamp(48px,7vw,84px);color:#ffc9c8}
+.hist{min-height:26px;margin:0}
+.lance{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:end;margin:16px 0 10px}
+.lance input{font:700 32px/1 'Barlow Condensed',sans-serif;width:100%}.lance input,.lance button{height:60px}
+.sobe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sobe button{min-width:68px}
+.msg{min-height:26px;font-weight:600;margin:10px 0}.msg.bad::before{content:"Atenção: "}.palco .msg.bad{color:#ffe08a}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,44px)}.dois .num{font-size:44px}
+.kits{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:14px 0}.kits button{font:700 28px/1 'Barlow Condensed',sans-serif;min-height:60px;padding:4px;background:#fff;color:#7d1023}.kits button:disabled{background:transparent;color:#fff}
+.gente{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;border:0;padding:4px;margin:12px -4px;max-height:46vh;overflow:auto}
+.gente label{position:relative;display:block;padding:10px 12px;border:1.5px solid #ffffff70;border-radius:8px;cursor:pointer;font-size:17px}
+.gente input{position:absolute;opacity:0;min-height:0;inset:0;width:100%;height:100%;cursor:pointer}.gente b,.gente span{display:block;overflow-wrap:anywhere}.gente span{font-size:15px}
+.gente label:has(:checked){background:var(--gold);color:#2a0d13;border-color:var(--gold)}.gente label:has(:focus-visible){outline:3px solid #fff;outline-offset:1px}
+.combos{display:grid;gap:6px;max-height:44vh;overflow:auto;padding:4px;margin:0 -4px}
+.cbtn{display:flex;gap:12px;text-align:left;align-items:baseline}.cbtn b{min-width:1.8em}.cbtn small{margin-left:auto;white-space:nowrap;font-size:14px}
+.palco .cbtn.sel{background:var(--gold);color:#2a0d13;border-color:var(--gold)}
+#pn{width:90px}.pcwheel svg{width:150px;height:150px;display:block}.rol{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.tela{container-type:inline-size;aspect-ratio:16/9;background:#0b3b2a;color:#fff7e0;border:7px solid #1d0709;border-radius:10px;margin:8px 0 14px;display:grid;place-content:center;text-align:center;overflow:hidden;padding:4px}
+.tela.proc{background:#b45000}.tela span{font-size:max(13px,5cqw)}.tela b{font:700 15cqw/1 'Barlow Condensed',sans-serif;color:var(--gold);overflow-wrap:anywhere}.tela.lg b{font-size:8.5cqw;line-height:1.1;color:#fff7e0}.tela.proc b{color:#fff;font-size:11cqw}
+.lado form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.lado .row{gap:8px}.lado .row button{flex:1 1 auto}
+.abas{display:flex;overflow-x:auto;gap:6px 26px;border-bottom:1px solid var(--ln);margin-top:14px}
+.abas button{flex:none;border:0;border-bottom:4px solid transparent;border-radius:0;padding:10px 0;color:var(--mu)}.abas [aria-pressed=true]{color:var(--ink);border-color:var(--link)}
+.painel{padding-block:22px 56px}
+.painel button.p,dialog button.p{background:var(--wine);color:#fff;border-color:var(--wine)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--ln);padding:5px 9px;text-align:right;white-space:nowrap}th{font-size:15px;color:var(--mu)}td.l,th.l{text-align:left}td input{min-width:150px;width:100%}td.z{color:var(--mu);opacity:.6}td.s{font-weight:700}
+textarea{width:100%;line-height:1.5}.painel input,.painel textarea{background:var(--soft)}
+.good{color:var(--ok);font-weight:600}.bad{font-weight:700;color:var(--link)}
+.reg{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--ln)}.reg>.num{font-size:30px;color:var(--link)}.reg p{margin:2px 0}.reg .v{font-size:28px;text-align:right}.reg.x .v{text-decoration:line-through;opacity:.6}
+dialog{background:var(--bg);color:var(--ink);border:0;border-radius:12px;padding:24px;max-width:min(440px,calc(100vw - 32px));font:17px/1.45 Barlow,sans-serif}dialog::backdrop{background:#1d0709b0}dialog p{font-size:21px;font-weight:600;margin:0 0 16px}
+@media(max-width:940px){.palco .w{grid-template-columns:minmax(0,1fr)}.lado{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:4px 20px}.lado h3{grid-column:1/-1}.tela{align-self:start;margin:0}}
+@media(max-width:600px){.lado,.dois{grid-template-columns:minmax(0,1fr)}.tela{margin-bottom:10px}.lance{grid-template-columns:1fr 1fr}.lance label{grid-column:1/-1}.palco button.g{padding-inline:10px}.kits{grid-template-columns:repeat(6,1fr)}.passos{gap:4px 14px}.reg{grid-template-columns:2em minmax(0,1fr)}.reg .v{grid-column:2;text-align:left}}
+.kform{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,56px)}.modo{border:0;padding:0;margin:0 0 14px;display:grid;gap:8px}.modo legend{font-weight:700;margin-bottom:8px}
+.modo label{display:grid;grid-template-columns:auto 1fr;gap:0 12px;padding:12px;border:1.5px solid var(--ln);border-radius:8px;cursor:pointer}.modo label:has(:checked){border-color:var(--link);background:var(--soft)}
+.modo input{min-height:0;width:20px;height:20px;margin:2px 0;accent-color:var(--link);grid-row:span 2}.modo b{font-size:17px}
+.ced{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:15px}.ced input{width:100%;font-size:17px}.rs{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.kfim{border-block:1px solid var(--ln);margin:18px 0 24px;padding:14px 0 4px}#kn{width:150px}.painel select{background:var(--soft);width:100%}
+.kt td input{min-width:52px;width:64px;text-align:center;padding:4px}
+@media(max-width:700px){.kform{grid-template-columns:minmax(0,1fr)}}
+.vaca{display:grid;gap:.15em 1.4em;width:max-content;margin:1.5vw auto 0;line-height:1.2;font-weight:700;color:#ffd35a}.vaca span{white-space:nowrap}
+/* Tela da TV: igual à versão original */
+#tv{position:fixed;inset:0;display:none;place-content:center;text-align:center;overflow:hidden;background:#0b3b2a;color:#fff7e0;z-index:20}
+.tv #tv{display:grid}.tv main{display:none}
+#tvbox{position:relative;padding:4vw;font-size:3.5vw}#tvbox h1{font-size:9vw;line-height:1.05;margin:1vw}#tvbox h1.sm{font-size:6vw}#tvbox h2{font-size:6vw;color:#ffd35a;margin:1vw}#tvbox .rules{width:86vw;text-align:left}#tvbox .rules h2{font-size:1.4em;margin:0 0 .5em;line-height:1.25}#tvbox .rules p{font-size:1em;margin:0 0 .6em;line-height:1.25}
+#tvbox h2.rl{font-size:4.6vw;line-height:1.15;white-space:pre-line}#tvbox p{margin:0}
+.offer{font-weight:700;line-height:1.05;color:#ffd35a;text-shadow:0 .5vw 0 #7a5a00,0 0 5vw rgba(255,211,90,.55);margin:2vw 0;white-space:nowrap}
+#tv i{position:fixed;top:-10vh;font-style:normal;font-size:2.5vw;animation:fall 6s linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translateY(120vh) rotate(360deg)}}
+.pop{animation:pop .8s cubic-bezier(.2,1.6,.4,1) both}@keyframes pop{from{transform:scale(.2);opacity:0}}
+#ban{position:fixed;inset:0;z-index:30;display:none;place-content:center;text-align:center;background:rgba(110,0,10,.94);color:#fff}
+#ban.on{display:grid;animation:shake .5s}
+.no{width:22vw;height:22vw;border-radius:50%;background:#e1111c;border:1.2vw solid #fff;margin:0 auto 3vw;position:relative}
+.no::after{content:"";position:absolute;left:18%;right:18%;top:42%;height:16%;background:#fff;border-radius:1vw}
+#ban h1{font-size:8vw;margin:0}#ban p{font-size:4vw;margin:1vw}
+@keyframes shake{20%{transform:translateX(-2vw)}40%{transform:translateX(2vw)}60%{transform:translateX(-1vw)}80%{transform:translateX(1vw)}}
+#vic{position:fixed;inset:0;z-index:30;display:none;place-content:center;text-align:center;overflow:hidden;background:radial-gradient(circle at 50% 40%,#1c8a4f,#0b3b2a 72%);color:#fff7e0}
+#vic.on{display:grid}
+.yes{width:22vw;height:22vw;border-radius:50%;background:#ffd35a;border:1.2vw solid #fff7e0;margin:0 auto 3vw;position:relative;box-shadow:0 0 6vw #ffd35a}
+.yes::after{content:"";position:absolute;left:32%;top:14%;width:26%;height:50%;border:solid #0b3b2a;border-width:0 2.2vw 2.2vw 0;transform:rotate(45deg)}
+#vic h1{font-size:8vw;margin:0}#vic p{font-size:4vw;margin:1vw}
+#proc{position:fixed;inset:0;z-index:25;display:none;place-content:center;text-align:center;background:radial-gradient(circle at 50% 40%,#ffa733,#c85a00 78%);color:#fff}
+#proc.on{display:grid}
+.spin{width:14vw;height:14vw;border:1.6vw solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;margin:0 auto 3vw;animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+#proc h1{font-size:8vw;margin:0}#proc p{font-size:4vw;margin:1vw}
+.tvc{display:grid;grid-auto-flow:column;gap:.15em 1.5em;text-align:left;justify-content:center;margin-top:.8vw}
+#tvbox .cb{white-space:nowrap;padding:0 .3em}#tvbox .cb b{display:inline-block;min-width:1.6em;margin-right:.4em;color:#ffd35a}
+#tvbox .cb.sel{background:#ffd35a;color:#0b3b2a;border-radius:.3em;font-weight:700}#tvbox .cb.sel b{color:#0b3b2a}
+#tvbox p.ph{margin:.3vw 0}#tvbox h2.ph2{margin:.3vw 0}#tvbox p.rn{color:#ffd35a;margin:.3vw 0}#tv.calm #snow{opacity:.18}
+#wheel{position:fixed;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .5s;pointer-events:none}
+#wheel.on{opacity:1}
+#wheel svg{width:min(90vh,90vw);height:min(90vh,90vw);filter:drop-shadow(0 0 2vw rgba(0,0,0,.55))}
+#tvbox h1,#tvbox h2,#tvbox p{text-shadow:0 .2vw 1vw rgba(0,0,0,.7)}
+#tvbox{transition:background .4s}#tvbox.over{background:rgba(6,32,22,.76);border-radius:3vw}
+@keyframes wheelspin{from{transform:rotate(0deg)}to{transform:rotate(var(--end))}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}#tv i{display:none}.pop,#ban.on{animation:none}.wh{animation:none!important;transform:rotate(var(--end))}}
+</style></head><body>
+<main>
+<header class="topo"><div class="w"><h1>Mesa do leiloeiro</h1><span id="st" role="status">Carregando…</span><button id="gotv">Usar esta janela como tela da TV</button></div></header>
+<section class="palco"><div class="w"><div id="mesa"></div><aside class="lado" id="lado"></aside></div></section>
+<div class="w"><nav class="abas" id="abas" aria-label="Consultas e ajustes"></nav><section class="painel" id="painel"></section></div>
+</main>
+<div id="tv"><div id="snow"></div><div id="wheel"></div><div id="tvbox"></div><div id="proc"><div class="spin"></div><h1>Processando…</h1><p id="procp"></p></div><div id="ban"><div class="no"></div><h1>Lance recusado</h1><p id="banp"></p></div><div id="vic"><div class="yes pop"></div><h1>Lance aceito!</h1><p id="vicp"></p><div id="vicc"></div></div></div><dialog id="dlg"></dialog>
+<script>
+const D0=[200,100,50,20,10,5,2];
+// Roleta: cada resultado muda o valor de uma ou duas notas, só naquela rodada ([índice da nota, novo valor]).
+const RL0=[[[0,20]],[[1,10]],[[2,500]],[[3,200]],[[5,50]],[[6,200]],[[0,20],[6,200]],[[1,10],[5,50]]];
+const K0=[[6,'3332311'],[2,'3322311'],[4,'3323312'],[2,'3332312'],[2,'3322312'],[2,'3324231'],[2,'3332231'],[2,'3324222'],[2,'3332222']].flatMap(([q,s])=>Array.from({length:q},()=>[...s].map(Number)));
+let D=D0,K=K0,RL=RL0;
+const blank=()=>({prize:'',test:false,offers:[],roll:-1,rollId:0,open:false});
+let S={names:Array(24).fill(''),log:[],cur:blank(),kits:null,people:'',prizes:'',draw:null,banner:null,tv:null,rules:null,proc:null,pay:null},doc=null,dl=null,chain=Promise.resolve(),msg='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fv=r=>{const v=[...D];(RL[r]||[]).forEach(([i,x])=>v[i]=x);return v};
+const val=(n,r=-1)=>{const v=fv(r);return n.reduce((t,q,i)=>t+q*v[i],0)};
+const money=v=>'R$ '+v.toLocaleString('pt-BR');
+const notes=n=>n.map((q,i)=>q?q+' × R$ '+D[i]:'').filter(Boolean).join(', ');
+const who=k=>'Kit '+(+k+1)+(S.names[k]?' ('+S.names[k]+')':'');
+const paidOk=()=>S.log.filter(e=>e.status==='ok'&&!e.test);
+const wallet=k=>paidOk().filter(e=>e.kit==k).reduce((w,e)=>w.map((q,i)=>q-e.paid[i]),[...K[k]]);
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const rname=r=>r==null||r<0?'sem roleta':RL[r].map(([i,x])=>'nota de R$ '+D[i]+' vale R$ '+x).join(' e ');
+const rtv=r=>RL[r].map(([i,x])=>'Nota de R$ '+D[i]+' vale R$ '+x).join('\n');
+const load=j=>{S={...S,...JSON.parse(j)};S.cur={...blank(),...S.cur};setKits()};
+
+function save(){
+  if(!doc)return;
+  const json=JSON.stringify(S);$('st').textContent='Salvando…';
+  chain=chain.then(()=>doc.set({json})).then(()=>$('st').textContent='Salvo.')
+   .catch(()=>$('st').textContent='Não salvou. Exporte a auditoria e recarregue a página.');
+}
+function entry(status,x){
+  const c=S.cur;
+  S.log.push({n:S.log.length+1,at:new Date().toLocaleString('pt-BR'),prize:c.prize||'Lote sem nome',test:c.test,roll:c.roll,kit:x?x.k:null,paid:x?x.n:null,value:x?x.v:0,offers:c.offers,status,note:''});
+  S.banner=x?{k:x.k,prize:pname(c.prize||'Lote sem nome'),v:x.v,test:c.test}:null;
+  S.cur=blank();S.tv=null;S.proc=null;S.pay=null;
+}
+
+// Validade: o kit precisa formar o valor exato com as notas que tem (sem troco).
+// Entre as combinações possíveis, sugere a com menos notas e, em empate, com menos notas grandes.
+const lex=(a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]<b[i];return false};
+const cnt=n=>n.reduce((a,b)=>a+b,0);
+const ctext=n=>n.map((q,i)=>q?q+' × R$ '+D[i]:'').filter(Boolean).join(' + ');
+const ctv=n=>n.map((q,i)=>q?q+'×R$'+D[i]:'').filter(Boolean).join(' + ');
+// Kits criados na mesa (S.kits) ou os 24 originais. As cédulas ficam sempre da maior para a menor.
+function setKits(){const x=S.kits;D=x?x.d:D0;K=x?x.k:K0;RL=x&&x.d.join()!==D0.join()?roleta(x.d):RL0}
+// Roleta para outras cédulas, na ideia da original: as maiores passam a valer 10 vezes menos, e as menores, 10 vezes mais.
+function roleta(d){
+  const n=d.length,novo=i=>i<n/2&&d[i]>1&&n>1?Math.max(1,Math.round(d[i]/10)):d[i]*10,um=i=>[i,novo(i)];
+  const pontas=d.map((_,i)=>i%2?n-1-(i>>1):i>>1).slice(0,6),r=pontas.map(i=>[um(i)]);
+  if(n>1)r.push([um(0),um(n-1)]);if(n>3)r.push([um(1),um(n-2)]);
+  return Array.from({length:8},(_,i)=>r[i%r.length]);
+}
+// Combinações de notas do kit que formam o valor exato. Ordem: menos notas primeiro; empate: menos notas grandes.
+// min/max[i][s] = menor e maior número de notas, da cédula i em diante, que somam s. Assim a busca só entra em caminhos possíveis.
+const MAXC=150;
+function combos(w,v,m){
+  const f=fv(m),n=f.length,out=[],min=[],max=[];
+  min[n]=new Int16Array(v+1).fill(-1);min[n][0]=0;max[n]=min[n];
+  for(let i=n-1;i>=0;i--){
+    const a=min[i]=new Int16Array(v+1).fill(-1),b=max[i]=new Int16Array(v+1).fill(-1),pa=min[i+1],pb=max[i+1];
+    for(let s=0;s<=v;s++)for(let q=0,r=s;q<=w[i]&&r>=0;q++,r-=f[i])if(pa[r]>=0){
+      if(a[s]<0||pa[r]+q<a[s])a[s]=pa[r]+q;
+      if(pb[r]+q>b[s])b[s]=pb[r]+q;
+    }
+  }
+  if(min[0][v]<0)return out;
+  const cur=Array(n).fill(0);let passos=0;
+  const go=(i,left,c)=>{
+    if(out.length>MAXC||passos++>2e6)return;
+    if(i===n){out.push([...cur]);return}
+    for(let q=0;q<=w[i]&&q<=c&&q*f[i]<=left;q++){
+      const r=left-q*f[i];
+      if(min[i+1][r]>=0&&min[i+1][r]<=c-q&&max[i+1][r]>=c-q){cur[i]=q;go(i+1,r,c-q)}
+    }
+    cur[i]=0;
+  };
+  for(let c=min[0][v];c<=max[0][v]&&out.length<=MAXC&&passos<=2e6;c++)go(0,v,c);
+  if(out.length>MAXC){out.length=MAXC;out.more=true}else if(passos>2e6)out.more=true;
+  return out;
+}
+function check(k,v){
+  const w=wallet(k),m=S.cur.roll,tot=val(w,m);
+  if(tot<v)return{ok:false,pc:who(k)+' tem '+money(tot)+' em notas'+(m>=0?' nesta rodada':'')+' e não cobre '+money(v)+'.',tv:'saldo insuficiente'};
+  const list=combos(w,v,m);
+  if(!list.length)return{ok:false,pc:who(k)+' não consegue formar exatamente '+money(v)+' com as notas que tem ('+notes(w)+'). Não há troco.',tv:'não consegue pagar esse valor sem troco'};
+  return{ok:true,list};
+}
+
+const RULES0='Regras:\n1. Não pode juntar o dinheiro com outra pessoa\n2. Não pode trocar nota com outra pessoa\n3. Não tem troco.\n4. Lance válido é aquele em que dá para pagar o valor EXATO com as notas do seu kit. Não há troco, e é proibido trocar, emprestar ou juntar notas com outros.';
+const rulesText=()=>S.rules==null?RULES0:S.rules;
+function projectRules(){
+  const t=rulesText();
+  if(!t.trim()){tvErr='O texto das regras está vazio. Escreva algo na aba Regras.';rTab='regras';render();return}
+  S.tv={mode:'rules',text:t,id:Date.now()};save();render();
+}
+function fitRules(L,title){
+  const W=innerWidth*0.86,H=innerHeight*0.84;
+  for(let f=Math.min(innerWidth*0.055,innerHeight*0.1);f>=12;f--){
+    const c=W/(f*0.56);let h=title?f*1.4*1.25+f*0.5:0;
+    for(const x of L)h+=Math.ceil(x.length/c)*f*1.25+f*0.6;
+    if(h<=H)return f;
+  }
+  return 12;
+}
+function rulesHtml(t){
+  const L=t.split('\n').map(x=>x.trim()).filter(Boolean);
+  const title=L[0]&&L[0].endsWith(':')?L.shift():'';
+  return `<div class="rules" style="font-size:${fitRules(L,title)}px">${title?`<h2 class="pop">${esc(title)}</h2>`:''}${L.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`;
+}
+function csv(){
+  const q=s=>'"'+String(s).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  const rows=[['Rodada','Data','Prêmio','Tipo','Roleta','Vencedor','Notas pagas','Valor (R$)','Valores mostrados na TV (R$)','Situação','Motivo']];
+  S.log.forEach(e=>rows.push([e.n,e.at,e.prize,e.test?'teste':'oficial',rname(e.roll),e.kit===null?'':who(e.kit),e.paid?notes(e.paid):'',e.value,(e.offers||[]).join(' > '),e.status==='cancelada'?'cancelada':e.status==='ok'?'arrematado':'estornado',e.note]));
+  dl.save({filename:'auditoria-leilao.csv',data:'\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')}).catch(()=>$('st').textContent='Download não concluído.');
+}
+// Montagem dos kits. kf = formulário; kt = tabela gerada (uma linha por kit), que pode ser ajustada à mão.
+const PRONTOS=[['Pequeno',[0,2,3,4,5,2,5]],['Médio',[2,3,3,4,5,2,5]],['Grande',[5,6,5,4,5,2,5]]];
+const MAXK=60,MAXN=100,MAXV=100000,MAXT=8;
+let kf=null,kt=[];
+const kIni=()=>({modo:'total',n:K.length,sobra:'dividir',c:D.map((v,i)=>({v,q:sum(K.map(k=>k[i]))}))});
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const kval=k=>sum(k.map((q,i)=>q*kf.c[i].v));
+const kTrava=()=>S.cur.open?'Há uma rodada aberta. Conclua ou cancele a rodada para mudar os kits.':S.log.some(e=>e.paid||e.roll>=0)?'O leilão já tem rodadas registradas com estes kits. Para montar outros, baixe a auditoria, se quiser guardar, e zere o leilão.':'';
+// Iguais: a mesma quantidade em todos. Total: reparte por igual; cada nota que sobra vai para o kit com menor saldo no momento.
+function gerar(){
+  const n=Math.min(Math.max(kf.n||0,0),MAXK),c=kf.c;
+  if(kf.modo==='igual'){kt=Array.from({length:n},()=>c.map(x=>x.q));return}
+  kt=Array.from({length:n},()=>c.map(x=>n?Math.floor(x.q/n):0));
+  if(kf.sobra!=='dividir'||!n)return;
+  c.map((x,i)=>i).sort((a,b)=>c[b].v-c[a].v).forEach(i=>{
+    for(let r=c[i].q%n;r>0;r--){
+      let m=0;kt.forEach((k,j)=>{const a=kval(k),b=kval(kt[m]);if(a<b||a===b&&sum(k)<sum(kt[m]))m=j});
+      kt[m][i]++;
+    }
+  });
+}
+function kErros(){
+  const c=kf.c,e=[],vs=c.map(x=>x.v);
+  if(!(kf.n>=1&&kf.n<=MAXK))e.push(`Use de 1 a ${MAXK} kits.`);
+  if(vs.some(v=>!(v>=1&&v<=10000)))e.push('Cada cédula precisa ter um valor de R$ 1 a R$ 10.000.');
+  if(new Set(vs).size<vs.length)e.push('Há duas linhas com a mesma cédula. Junte as quantidades em uma só.');
+  if(!e.length){
+    const v=kt.findIndex(k=>!sum(k)),m=kt.findIndex(k=>sum(k)>MAXN),g=kt.findIndex(k=>kval(k)>MAXV);
+    if(v>=0)e.push(`O kit ${v+1} está sem nenhuma nota.`);
+    if(m>=0)e.push(`O kit ${m+1} tem mais de ${MAXN} notas.`);
+    if(g>=0)e.push(`O kit ${g+1} passa de ${money(MAXV)}.`);
+  }
+  return e;
+}
+const faixa=v=>{const a=Math.min(...v),b=Math.max(...v);return a===b?money(a)+' cada':'de '+money(a)+' a '+money(b)};
+function kResumo(){
+  const e=kErros();
+  if(e.length)return e.map(x=>`<p class="bad" role="alert">${x}</p>`).join('');
+  const c=kf.c,tot=c.map((_,i)=>sum(kt.map(k=>k[i]))),gente=Math.max(list(S.people).length,S.names.filter(Boolean).length);
+  let dif='';
+  if(kf.modo==='total'){
+    const fora=c.map((x,i)=>[x.q-tot[i],x.v]),t=f=>fora.filter(f).map(([q,v])=>Math.abs(q)+' × R$ '+v).join(', ');
+    const s=t(x=>x[0]>0),f=t(x=>x[0]<0);
+    dif=(s?`<p>Ficam fora dos kits: ${s}.</p>`:'')+(f?`<p class="bad">A tabela usa mais notas do que você informou: faltam ${f}.</p>`:'');
+  }
+  return `<p class="num" style="font-size:30px">${kt.length} ${kt.length===1?'kit':'kits'}, ${faixa(kt.map(kval))}</p><p>${sum(tot)} notas no total, valendo ${money(sum(kt.map(kval)))}.</p>${dif}${gente>kt.length?`<p class="bad">São ${gente} participantes para ${kt.length} kits: alguém ficará sem kit.</p>`:''}`;
+}
+function kTabela(){
+  if(!kt.length)return '';
+  const c=kf.c;
+  return `<div class="scroll"><table class="kt"><tr><th>Kit</th>${c.map(x=>`<th>R$ ${x.v||'?'}</th>`).join('')}<th>Notas</th><th>Saldo</th></tr>
+  ${kt.map((k,j)=>`<tr><td>${j+1}</td>${k.map((q,i)=>`<td><input id="kt${j}-${i}" data-kt="${j}-${i}" inputmode="numeric" autocomplete="off" value="${q}" aria-label="Kit ${j+1}, notas de R$ ${c[i].v}"></td>`).join('')}<td id="kn${j}">${sum(k)}</td><td class="s" id="ks${j}">${money(kval(k))}</td></tr>`).join('')}
+  <tr><th>Separar</th>${c.map((_,i)=>`<th id="kc${i}">${sum(kt.map(k=>k[i]))}</th>`).join('')}<th id="kcn">${sum(kt.map(sum))}</th><th></th></tr></table></div>`;
+}
+function kAtualiza(tabela){
+  $('kres').innerHTML=kResumo();$('kok').disabled=kErros().length>0;
+  if(tabela)$('ktab').innerHTML=kTabela();
+  else{kt.forEach((k,j)=>{$('kn'+j).textContent=sum(k);$('ks'+j).textContent=money(kval(k))});kf.c.forEach((_,i)=>$('kc'+i).textContent=sum(kt.map(k=>k[i])));$('kcn').textContent=sum(kt.map(sum))}
+}
+function kits(){
+  const trava=kTrava();
+  if(trava)return `<h3>Kits em uso: ${K.length}, ${faixa(K.map(k=>val(k)))}</h3><p>${trava}</p>${S.cur.open?'':'<button data-a="reset">Zerar sorteio e leilão</button>'}`;
+  if(!kf){kf=kIni();kt=K.map(k=>[...k])}
+  const t=kf.modo==='total';
+  return `<div class="kform"><div><fieldset class="modo"><legend>Como montar</legend>
+  <label><input type="radio" name="kmodo" id="kmt" value="total" ${t?'checked':''}><b>Repartir minhas cédulas</b><span>Informe quantas cédulas você tem de cada valor. Elas são divididas entre os kits.</span></label>
+  <label><input type="radio" name="kmodo" id="kmi" value="igual" ${t?'':'checked'}><b>Kits todos iguais</b><span>Informe o que vai em um kit. A mesma composição vale para todos.</span></label></fieldset>
+  ${t?'':`<p style="margin-bottom:4px">Começar de um modelo pronto:</p><div class="row" style="margin-top:0">${PRONTOS.map(([n,q],i)=>`<button data-a="kpronto" data-k="${i}">${n}, ${money(q.reduce((s,x,j)=>s+x*D0[j],0))}</button>`).join('')}</div>`}
+  <div class="row"><label>Quantidade de kits<input id="kn" inputmode="numeric" autocomplete="off" value="${kf.n||''}"></label>${t?`<label style="flex:1 1 220px">Notas que sobram da divisão<select id="ksobra"><option value="dividir">Distribuir, equilibrando os saldos</option><option value="fora" ${kf.sobra==='fora'?'selected':''}>Deixar fora: kits idênticos</option></select></label>`:''}</div></div>
+  <div><div class="ced"><span>Valor da cédula</span><span>${t?'Quantas você tem':'Quantas em cada kit'}</span><span></span>
+  ${kf.c.map((x,i)=>`<label class="rs">R$ <input id="kv${i}" data-kv="${i}" inputmode="numeric" autocomplete="off" value="${x.v||''}" aria-label="Valor da cédula ${i+1}"></label><input id="kq${i}" data-kq="${i}" inputmode="numeric" autocomplete="off" value="${x.q}" aria-label="Quantidade da cédula ${i+1}"><button data-a="ktira" data-k="${i}" ${kf.c.length<2?'disabled':''} aria-label="Tirar a cédula de R$ ${x.v||'?'}">Tirar</button>`).join('')}</div>
+  <div class="row"><button data-a="kmais" ${kf.c.length>=MAXT?'disabled':''}>Adicionar cédula</button></div></div></div>
+  <div class="kfim"><div id="kres" role="status">${kResumo()}</div><div class="row"><button class="p" id="kok" data-a="kusar" ${kErros().length?'disabled':''}>Usar estes kits</button><button data-a="korig">Voltar aos 24 kits originais</button></div></div>
+  <h3>Confira e ajuste kit por kit</h3><p class="mu">Mudar os campos acima refaz esta tabela. A linha "Separar" diz quantas notas de cada valor você vai usar.</p><div id="ktab">${kTabela()}</div>`;
+}
+function aplicaKits(novo){
+  S.kits=novo;setKits();
+  // Quem tinha um kit que deixou de existir volta para a fila do sorteio.
+  const volta=S.names.slice(K.length).filter(Boolean),l=list(S.people);
+  S.people=[...l,...volta.filter(x=>!l.includes(x))].join('\n');
+  S.names=K.map((_,i)=>S.names[i]||'');S.draw=null;S.banner=null;kf=null;
+}
+const kSemente=()=>{const fora=S.names.slice(kt.length).filter(Boolean).length;return fora?` ${fora} ${fora===1?'pessoa volta':'pessoas voltam'} para a fila do sorteio.`:''};
+const KACT={
+  kpronto:i=>{kf.c=D0.map((v,j)=>({v,q:PRONTOS[i][1][j]}));gerar();rPainel()},
+  kmais:()=>{kf.c.push({v:0,q:0});gerar();rPainel();focus('kv'+(kf.c.length-1))},
+  ktira:i=>{kf.c.splice(i,1);gerar();rPainel()},
+  kusar:()=>{
+    if(kTrava()||kErros().length)return rPainel();
+    // Guarda da maior para a menor cédula e sem as que ninguém recebeu.
+    const o=kf.c.map((x,i)=>i).filter(i=>kt.some(k=>k[i])).sort((a,b)=>kf.c[b].v-kf.c[a].v);
+    const novo={d:o.map(i=>kf.c[i].v),k:kt.map(k=>o.map(i=>k[i]))};
+    ask(`Usar ${kt.length} ${kt.length===1?'kit':'kits'}, ${faixa(kt.map(kval))}?${kSemente()}`,()=>{aplicaKits(novo);bm={c:'',t:'Kits prontos: '+K.length+'.'};rTab='carteiras'});
+  },
+  korig:()=>ask('Voltar aos 24 kits originais?',()=>{aplicaKits(null);bm={c:'',t:'Kits originais de volta.'}})
+};
+const int=s=>{const r=String(s).replace(/\D/g,'').slice(0,6);return +r};
+function kInput(t){
+  const d=t.dataset;
+  if(d.kt){const [j,i]=d.kt.split('-');kt[j][i]=int(t.value);kAtualiza(false);return}
+  if(d.kv)kf.c[d.kv].v=int(t.value);
+  else if(d.kq)kf.c[d.kq].q=int(t.value);
+  else if(t.id==='kn')kf.n=int(t.value);
+  else if(t.id==='ksobra')kf.sobra=t.value;
+  else if(t.name==='kmodo'){
+    if(t.value===kf.modo)return;
+    // Converte a quantidade para não perder o que foi digitado.
+    const n=kf.n||1;kf.c.forEach(x=>x.q=t.value==='igual'?Math.floor(x.q/n):x.q*n);
+    kf.modo=t.value;gerar();rPainel();return focus(t.id);
+  }else return;
+  gerar();kAtualiza(true);
+}
+let rTab='carteiras',tvDraft='',tvErr='',bvDraft='',bm=null,pk=-1,tvKey='',timer,lastRef=0,lastAcc=0,lastRoll=0,bt,wt;
+const PAY_DELAY=5;let payT=0,cdI=0;
+const list=t=>t.split('\n').map(x=>x.trim()).filter(Boolean);
+const won=()=>paidOk().length;
+const pname=p=>p.replace(/^\?\s*/,'');
+const vagos=()=>S.names.filter(x=>!x).length;
+const free=()=>list(S.people).filter(n=>!S.names.includes(n));
+const lastOffer=()=>S.cur.offers[S.cur.offers.length-1];
+const stopPay=()=>{clearTimeout(payT);clearInterval(cdI)};
+const focus=id=>{const e=$(id);if(e)e.focus()};
+const say=()=>{const m=bm;bm=null;return `<p id="pmsg" class="msg ${m?m.c:''}" role="alert">${m?esc(m.t):''}</p>`};
+
+// A etapa sai sempre do estado salvo: recarregar a página retoma o leilão onde estava.
+const fase=()=>S.draw&&S.draw.kit===null?'kit':!S.cur.open?'livre':S.pay?(S.pay.show?'pagar':'espera'):S.proc?'quem':'lances';
+const PASSOS=[['livre','Preparar'],['lances','Lances'],['quem','Vencedor'],['pagar','Pagamento']];
+function mesaHtml(){
+  const c=S.cur,f=fase(),last=lastOffer(),nome=esc(pname(c.prize||'Prêmio'))+(c.test?' (teste)':'');
+  const at=f==='espera'?'pagar':f==='kit'?'livre':f;
+  const passos=`<ol class="passos" aria-label="Etapa da rodada">${PASSOS.map(([k,t])=>`<li ${k===at?'aria-current="step"':''}>${t}</li>`).join('')}</ol>`;
+  if(f==='kit')return passos+`<h2>${esc(S.draw.name)}</h2><p>Toque no kit que a pessoa pegou.</p><div class="kits">${K.map((_,k)=>`<button data-a="pick" data-k="${k}" ${S.names[k]?`disabled title="${esc(S.names[k])}"`:''}>${k+1}</button>`).join('')}</div><button data-a="hide">Cancelar este sorteio</button>`;
+  if(f==='livre'){
+    const q=free(),com=S.names.filter(Boolean).length,fila=list(S.prizes);
+    if(!c.prize)c.prize=fila[won()]||'';
+    const prox=fila.slice(won()+1,won()+4).map(pname),b=S.banner;
+    return passos+(b?`<p>Última rodada: <b>${esc(who(b.k))}</b> arrematou ${esc(b.prize)} por <b>${money(b.v)}</b>${b.test?' (teste)':''}.</p>`:'')+
+    `<div class="dois"><div><h2>Sorteio dos kits</h2><p>${K.length} ${K.length===1?'kit':'kits'}, ${faixa(K.map(k=>val(k)))} <button data-a="aba" data-k="kits">Montar kits</button></p><p>${list(S.people).length?`<span class="num">${q.length}</span> na fila, ${com} com kit, ${vagos()} ${vagos()===1?'kit livre':'kits livres'}`:'Nenhum participante na lista ainda.'}</p>
+    ${S.draw?`<p>${esc(S.draw.name)} ficou com o kit ${S.draw.kit+1}.</p>`:''}<div class="row">${list(S.people).length?`<button class="${q.length?'p':''}" data-a="draw1" ${q.length&&vagos()?'':'disabled'}>Sortear próximo nome</button>`:'<button class="p" data-a="aba" data-k="listas">Escrever a lista</button>'}${S.draw?'<button data-a="hide">Tirar sorteio da TV</button>':''}</div></div>
+    <div><h2>Prêmio ${won()+1}</h2><div class="row"><label style="flex:1 1 180px">Nome do prêmio<input id="prize" autocomplete="off" value="${esc(c.prize)}"></label><label>Tipo<select id="test"><option value="">Oficial</option><option value="1" ${c.test?'selected':''}>Teste, não dá baixa</option></select></label></div>
+    <button class="g" data-a="open">Abrir leilão na TV</button>${prox.length?`<p class="mu">Depois: ${prox.map(esc).join(', ')}</p>`:''}</div></div>${say()}`;
+  }
+  if(f==='lances')return passos+`<h2>${nome}</h2><div class="num preco ${last?'':'nada'}">${last?money(last):'Sem lances'}</div>
+    <p class="hist mu">${c.offers.length>1?'Antes: '+c.offers.slice(0,-1).reverse().map(money).join(', '):''}</p>
+    <div class="lance"><label>Valor proposto<input id="bv" inputmode="numeric" autocomplete="off" placeholder="R$" value="${esc(bvDraft)}"></label><button class="p" data-a="btv">Mostrar na TV</button><button class="g" data-a="barr" ${last?'':'disabled'}>Arrematar</button></div>
+    <div class="sobe"><span>Subir e mostrar:</span>${[5,10,20,50,100].map(x=>`<button data-a="sobe" data-k="${x}" ${last?'':'disabled'}>+${x}</button>`).join('')}</div>${say()}
+    <div class="row"><button data-a="bundo" ${last?'':'disabled'}>Apagar último valor</button><button data-a="cancel">Cancelar rodada</button></div>
+    <div class="rol">${c.rollId?`<div class="pcwheel">${wheelSvg(c.roll,c.rollId,(Date.now()-c.rollId)/1000)}</div><b>Roleta: ${rname(c.roll)}</b>`:c.offers.length?'':'<button data-a="bspin">Girar roleta</button><span class="mu">Opcional, só antes do primeiro valor.</span>'}</div>`;
+  if(f==='quem'){
+    const g=S.names.flatMap((x,i)=>x?[i]:[]);
+    return passos+`<h2>Quem deu o lance de ${money(last)}?</h2>${g.length?'':'<p><b>Nenhum kit foi sorteado ainda.</b> Volte e faça o sorteio na aba Participantes.</p>'}
+    <fieldset class="gente" aria-label="Participante">${g.map(i=>`<label><input type="radio" name="quem" id="q${i}" value="${i}" ${i===pk?'checked':''}><b>${esc(S.names[i])}</b><span>Kit ${i+1}, ${money(val(wallet(i),c.roll))}</span></label>`).join('')}</fieldset>${say()}
+    <div class="row"><button class="g" data-a="bval" ${g.length?'':'disabled'}>Validar lance</button><button data-a="bback">Voltar aos lances</button></div>`;
+  }
+  const p=S.pay,n=p.list.length;
+  if(f==='espera')return passos+`<h2>Lance válido</h2><p>${esc(who(p.k))} consegue pagar ${money(p.v)}.</p><p>As combinações de pagamento aparecem aqui e na TV em</p><div class="num preco"><span id="cd">${PAY_DELAY}</span> s</div><button data-a="gowho">Trocar participante</button>`;
+  return passos+`<h2>${esc(who(p.k))} paga ${money(p.v)}</h2><p>${p.more?'Há muitas combinações. Estas são as '+n+' com menos notas':n===1?'Só há 1 combinação possível':n+' combinações possíveis'}${c.roll>=0?' (roleta: '+rname(c.roll)+')':''}. Clique na escolhida ou digite o número.${c.test?' Rodada de teste: nada é descontado.':''}</p>
+    <div class="row"><label>Número<input id="pn" inputmode="numeric" autocomplete="off"></label><button class="g" id="pok" data-a="pok" ${p.sel>=0?'':'disabled'}>Confirmar arremate</button><button data-a="gowho">Trocar participante</button></div>${say()}
+    <div class="combos">${p.list.map((x,i)=>`<button class="cbtn${p.sel===i?' sel':''}" data-a="combo" data-k="${i}"><b>${i+1}</b><span>${ctext(x)}</span><small>${cnt(x)} nota${cnt(x)>1?'s':''}</small></button>`).join('')}</div>`;
+}
+
+// Resumo do que a TV mostra, na mesma ordem de prioridade da função tv().
+function tela(){
+  const o=S.tv,c=S.cur,d=S.draw,b=S.banner,last=lastOffer(),t=(cl,a,m,z)=>`<div class="tela ${cl}"><span>${a}</span><b>${m}</b><span>${z||''}</span></div>`;
+  if(o)return o.mode==='msg'?t('lg','',esc(o.text)):o.mode==='vaca'?t('','','Mão de Vaca',o.names.length===1?'1 pessoa':o.names.length+' pessoas'):o.mode==='rules'?t('','','Regras','texto completo na TV'):t('','','Leilão de Natal','Já vai começar');
+  if(S.proc)return t('proc','','Processando…','Lance de '+money(S.proc.v));
+  if(S.pay)return S.pay.show?t('lg',esc(who(S.pay.k)),'Combinações possíveis: '+S.pay.list.length,money(S.pay.v)):t('lg','','Lance válido!');
+  if(d)return t('lg','Vai até a mesa:',esc(d.name),d.kit===null?'Escolha o seu kit!':'Kit '+(d.kit+1));
+  if(b)return t('lg',esc(b.prize),esc(S.names[b.k]||'Kit '+(b.k+1)),'Arrematou por '+money(b.v));
+  if(c.open)return t(last?'':'lg',esc(c.prize.startsWith('?')?'Caixa misteriosa':c.prize||'Prêmio'),last?money(last):'Façam seus lances',c.rollId?'com roleta':'');
+  return t('','','Leilão de Natal','Já vai começar');
+}
+function ladoHtml(){
+  return `<h3>Na TV agora</h3>${tela()}<div><form id="fmsg"><label>Mensagem<input id="tvtxt" maxlength="200" autocomplete="off" placeholder="Intervalo de 5 minutos" value="${esc(tvDraft)}"></label><button class="p">Projetar</button></form>${tvErr?`<p role="alert"><b>${esc(tvErr)}</b></p>`:''}
+  <div class="row"><button data-a="tvwait">Tela de espera</button><button data-a="tvrules">Regras</button><button data-a="tvvaca">Mão de Vaca</button>${S.tv?'<button class="p" data-a="tvback">Tirar da TV</button>':''}</div></div>`;
+}
+
+const ABAS=[['kits','Kits'],['carteiras','Carteiras'],['listas','Participantes e prêmios'],['auditoria','Auditoria'],['regras','Regras']];
+function carteiras(){
+  let tot=Array(D.length).fill(0),out=0;
+  const rows=K.map((_,k)=>{const w=wallet(k);w.forEach((q,i)=>tot[i]+=q);
+    return`<tr><td>${k+1}</td><td class="l"><input id="nome${k}" data-name="${k}" value="${esc(S.names[k])}" placeholder="Sem dono" aria-label="Nome do kit ${k+1}"></td>${w.map(q=>`<td class="${q?'':'z'}">${q}</td>`).join('')}<td class="s">${money(val(w))}</td></tr>`}).join('');
+  paidOk().forEach(e=>out+=e.paid.reduce((a,b)=>a+b));
+  const left=tot.reduce((a,b)=>a+b),deve=sum(K.map(sum)),ok=left+out===deve;
+  return`<p>${left} notas nas carteiras + ${out} retiradas = ${left+out}. <span class="${ok?'good':'bad'}">${ok?'Confere.':'NÃO confere: deveriam ser '+deve+'.'}</span></p>
+  <div class="scroll"><table><tr><th>Kit</th><th class="l">Nome</th>${D.map(d=>`<th>R$ ${d}</th>`).join('')}<th>Saldo</th></tr>${rows}<tr><th></th><th class="l">Total</th>${tot.map(q=>`<th>${q}</th>`).join('')}<th></th></tr></table></div>`;
+}
+function listas(){
+  const q=free().length;
+  return`<div class="dois"><label>Participantes: nomes diferentes, um por linha<textarea id="people" data-list="people" rows="12">${esc(S.people)}</textarea></label><label>Prêmios na ordem: ? no início = surpresa<textarea id="prizes" data-list="prizes" rows="12">${esc(S.prizes)}</textarea></label></div>
+  <div class="row"><button class="p" data-a="draw1" ${q&&vagos()&&['livre','lances'].includes(fase())?'':'disabled'}>Sortear próximo nome</button><button data-a="reset">Zerar sorteio e leilão</button><span class="mu">${q} na fila</span></div>`;
+}
+function auditoria(){
+  return`${dl&&S.log.length?'<button class="p" data-a="csv">Baixar CSV</button>':''}${S.log.length?'':'<p class="mu">As rodadas encerradas aparecem aqui.</p>'}
+  ${[...S.log].reverse().map(e=>`<article class="reg ${e.status==='ok'?'':'x'}"><span class="num">${e.n}</span><div><b>${esc(pname(e.prize))}</b>${e.test?' (teste)':''}<p>${e.kit===null?'Rodada cancelada':esc(who(e.kit))+' pagou '+notes(e.paid)}</p>
+  <p class="mu">${esc(e.at)}, ${rname(e.roll)}. ${e.offers&&e.offers.length?'Valores na TV: '+e.offers.map(money).join(', '):'Sem valores mostrados'}</p>
+  ${e.status==='estornado'?'<p class="bad">Estornado: '+esc(e.note)+'</p>':e.status==='ok'&&!e.test?`<div class="row"><input id="why${e.n}" aria-label="Motivo do estorno" placeholder="Motivo do estorno"><button data-a="void" data-k="${e.n}">Estornar</button></div>`:''}</div><span class="num v">${e.kit===null?'':money(e.value)}</span></article>`).join('')}`;
+}
+function regras(){
+  return`<label>Se a primeira linha terminar com dois pontos, ela vira o título. Cada linha seguinte é uma regra.<textarea id="rulestxt" rows="11">${esc(rulesText())}</textarea></label><div class="row"><button class="p" data-a="tvrules">Projetar regras na TV</button><button data-a="rulesreset">Restaurar texto inicial</button></div>`;
+}
+const rMesa=()=>$('mesa').innerHTML=mesaHtml(),rLado=()=>$('lado').innerHTML=ladoHtml();
+function rPainel(){
+  $('abas').innerHTML=ABAS.map(([k,t])=>`<button data-a="aba" data-k="${k}" aria-pressed="${k===rTab}">${t}</button>`).join('');
+  $('painel').innerHTML={kits,carteiras,listas,auditoria,regras}[rTab]();
+}
+function render(){rMesa();rLado();rPainel()}
+const up=()=>{save();render()};
+
+function ask(text,yes){
+  const d=$('dlg');d.innerHTML=`<p>${text}</p><div class="row"><button class="p" id="ok">Confirmar</button><button id="no">Voltar</button></div>`;
+  $('ok').onclick=()=>{d.close();yes();up()};$('no').onclick=()=>d.close();d.showModal();
+}
+function projectMsg(){
+  const t=tvDraft.trim();tvErr=t?'':'Digite a mensagem antes de projetar.';
+  if(t){S.tv={mode:'msg',text:t,id:Date.now()};save()}
+  rLado();focus('tvtxt');
+}
+function sendOffer(raw){
+  const c=S.cur,last=lastOffer(),v=+(raw=String(raw).replace(/\D/g,''));
+  if(!v||raw.length>7){bm={c:'bad',t:'digite o valor em reais, só números (de R$ 1 a R$ 9.999.999).'};rMesa();return focus('bv')}
+  c.offers.push(v);S.tv=S.draw=null;bvDraft='';
+  bm=last&&v<=last?{c:'bad',t:'está na TV, mas não é maior que o valor anterior ('+money(last)+').'}:{c:'',t:'Na TV: '+money(v)};
+  up();focus('bv');
+}
+function goWho(){stopPay();S.pay=S.tv=S.draw=null;S.proc={id:Date.now(),v:lastOffer()};up();const r=$('q'+pk)||document.querySelector('.gente input');if(r)r.focus()}
+function validate(){
+  const v=lastOffer(),r=document.querySelector('.gente :checked');
+  if(!r){bm={c:'bad',t:'escolha quem deu o lance.'};return rMesa()}
+  const k=pk=+r.value,x=check(k,v);
+  if(!x.ok){S.refused={k,id:Date.now(),m:x.tv};bm={c:'bad',t:'lance recusado. '+x.pc+' Escolha outro participante ou volte e mostre outro valor.'};up();return focus('q'+k)}
+  S.proc=null;S.accepted={k,id:Date.now(),v};S.pay={k,v,id:Date.now(),list:x.list,more:!!x.list.more,sel:-1,show:false};up();espera();
+}
+function espera(){
+  let n=PAY_DELAY;stopPay();
+  cdI=setInterval(()=>{n--;if($('cd'))$('cd').textContent=Math.max(n,0)},1000);
+  payT=setTimeout(()=>{stopPay();if(!S.pay)return;S.pay.show=true;save();rMesa();rLado();focus('pn')},PAY_DELAY*1000);
+}
+const perr=t=>{$('pmsg').className='msg bad';$('pmsg').textContent=t};
+function selectCombo(i){
+  S.pay.sel=i;save();
+  document.querySelectorAll('.cbtn').forEach((b,j)=>b.classList.toggle('sel',j===i));
+  $('pok').disabled=false;$('pn').value='';$('pmsg').textContent='';
+  document.querySelector('.cbtn.sel').scrollIntoView({block:'nearest'});$('pn').focus({preventScroll:true});
+}
+function confirmPay(){
+  const p=S.pay,c=S.cur;if(!p||!p.show)return;
+  if(p.sel<0)return perr('escolha uma das combinações.');
+  const n=p.list[p.sel],w=wallet(p.k);
+  if(n.some((q,i)=>q>w[i])||val(n,c.roll)!==p.v)return perr('essa combinação não vale mais. Troque o participante e valide de novo.');
+  entry('ok',{k:p.k,n,v:p.v});pk=-1;up();
+}
+const ACT={...KACT,
+  aba:k=>{rTab=k;rPainel();if(k==='listas')focus('people');if(k==='kits')$('abas').scrollIntoView({block:'start'})},
+  tvrules:()=>projectRules(),
+  tvwait:()=>{S.tv={mode:'wait',id:Date.now()};up()},
+  // Quem tem kit e nenhum arremate valendo agora (teste e estorno não contam). A lista fica como estava no clique.
+  tvvaca:()=>{
+    const g=S.names.flatMap((x,i)=>x?[i]:[]),names=g.filter(i=>!paidOk().some(e=>e.kit==i)).map(i=>S.names[i]).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+    if(!names.length){tvErr=g.length?'Todos os participantes com kit já arremataram algo.':'Ninguém recebeu kit ainda. Faça o sorteio primeiro.';return rLado()}
+    S.tv={mode:'vaca',names,id:Date.now()};up();
+  },
+  tvback:()=>{S.tv=null;up()},
+  csv:()=>csv(),
+  draw1:()=>{const f=free();if(!f.length||!vagos())return;S.draw={name:f[rnd(f.length)],kit:null,id:Date.now()};S.banner=S.tv=null;up();$('mesa').scrollIntoView({block:'nearest'})},
+  pick:k=>ask(`${esc(S.draw.name)} ficou com o kit ${+k+1}?`,()=>{S.tv=null;S.names[k]=S.draw.name;S.draw.kit=+k;if(!free().length)bm={c:'',t:'Todos os nomes já foram sorteados. Já pode abrir o leilão.'}}),
+  hide:()=>{S.draw=S.tv=null;up()},
+  open:()=>{S.cur.open=true;S.draw=S.banner=S.tv=null;bvDraft='';pk=-1;up();focus('bv')},
+  cancel:()=>ask('Cancelar esta rodada e apagar os valores mostrados?',()=>entry('cancelada',null)),
+  btv:()=>sendOffer($('bv').value),
+  sobe:k=>sendOffer(lastOffer()+ +k),
+  barr:()=>{if(lastOffer()){pk=-1;goWho()}},
+  bundo:()=>{if(!S.cur.offers.length)return;S.cur.offers.pop();S.tv=null;bm={c:'',t:'Último valor apagado.'};up();focus('bv')},
+  bspin:()=>{const c=S.cur;if(c.offers.length||c.rollId)return;c.roll=rnd(RL.length);c.rollId=Date.now();S.tv=S.draw=null;up();focus('bv')},
+  bval:validate,gowho:goWho,
+  bback:()=>{S.proc=null;up();focus('bv')},
+  combo:k=>selectCombo(+k),pok:confirmPay,
+  rulesreset:()=>ask('Restaurar o texto inicial das regras? As alterações feitas serão perdidas.',()=>{S.rules=null}),
+  reset:()=>ask('Apagar o sorteio e todas as rodadas? A composição dos kits continua a mesma.',()=>{stopPay();S={...S,names:K.map(()=>''),log:[],cur:blank(),draw:null,banner:null,tv:null,proc:null,pay:null}}),
+  void:k=>{const w=$('why'+k),t=w.value.trim();if(!t){w.placeholder='Escreva o motivo';return w.focus()}const x=S.log[k-1];x.status='estornado';x.note=t+' ('+new Date().toLocaleString('pt-BR')+')';up()}
+};
+{
+  const m=document.querySelector('main');
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){tvErr='';ACT[b.dataset.a](b.dataset.k)}});
+  m.addEventListener('submit',e=>{e.preventDefault();projectMsg()});
+  m.addEventListener('input',e=>{const t=e.target;if(t.id==='prize')S.cur.prize=t.value;if(t.id==='tvtxt')tvDraft=t.value;if(t.id==='bv')bvDraft=t.value;if(t.id==='rulestxt')S.rules=t.value;if(t.name==='quem')pk=+t.value;if(kf&&$('painel').contains(t))kInput(t)});
+  m.addEventListener('change',e=>{
+    const t=e.target;
+    if(t.id==='prize'||t.id==='rulestxt')save();
+    if(t.id==='test'){S.cur.test=!!t.value;save()}
+    if(t.dataset.name){S.names[t.dataset.name]=t.value.trim();save()}
+    if(t.dataset.list){S[t.dataset.list]=t.value;save()}
+    // Redesenha depois do clique que tirou o foco, para esse clique não se perder.
+    if(t.dataset.name||t.dataset.list)setTimeout(()=>{if(!$('mesa').contains(document.activeElement)||document.activeElement.tagName==='BUTTON')rMesa()},250);
+  });
+  m.addEventListener('keydown',e=>{
+    if(e.key!=='Enter')return;const t=e.target;
+    if(t.id==='bv'){e.preventDefault();sendOffer(t.value)}
+    else if(t.name==='quem'){e.preventDefault();validate()}
+    else if(t.id==='pn'){e.preventDefault();const raw=t.value.trim(),i=+raw-1;
+      if(!raw)confirmPay();else if(Number.isInteger(i)&&i>=0&&i<S.pay.list.length)selectCombo(i);else{perr('número inválido. Use de 1 a '+S.pay.list.length+'.');t.select()}}
+  });
+}
+// Se a página for atualizada enquanto está aberta, o que estava sendo montado volta.
+{const h=window.claude&&claude.hot;if(h&&h.ready&&h.snapshot){h.snapshot(()=>({kf,kt,rTab,tvDraft,bvDraft}));h.ready(d=>{if(d&&d.rTab){({kf,kt,rTab,tvDraft,bvDraft}=d);if(doc)render()}})}}
+
+const vacaHtml=n=>`<h1 class="pop" style="font-size:min(9vw,16vh)">Mão de Vaca</h1><div class="vaca">${n.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
+// Maior letra em que todos os nomes cabem, testando de 1 a 6 colunas.
+function fitVaca(){
+  const l=document.querySelector('#tvbox .vaca');if(!l)return;
+  const n=l.children.length,H=innerHeight*.94-document.querySelector('#tvbox h1').offsetHeight-innerWidth*.05,W=innerWidth*.9;
+  let best={f:0,c:1};
+  for(let c=1;c<=Math.min(6,n);c++){
+    l.style.gridTemplateColumns=`repeat(${c},auto)`;
+    let lo=8,hi=Math.floor(Math.min(innerWidth*.07,innerHeight*.13));
+    while(lo<=hi){const f=(lo+hi)>>1;l.style.fontSize=f+'px';if(l.offsetWidth<=W&&l.offsetHeight<=H){if(f>best.f)best={f,c};lo=f+1}else hi=f-1}
+  }
+  l.style.gridTemplateColumns=`repeat(${best.c},auto)`;l.style.fontSize=(best.f||8)+'px';
+}
+const fall=(ch,n)=>Array.from({length:n},()=>`<i style="left:${rnd(100)}%;animation-delay:${rnd(60)/10}s">${ch[rnd(ch.length)]}</i>`).join('');
+function wheelSvg(r,id,el){
+  const P=(a,q)=>[(q*Math.sin(a*Math.PI/180)).toFixed(2),(-q*Math.cos(a*Math.PI/180)).toFixed(2)];
+  const end=360*5-r*45+((id%29)-14),dur=4.2,fresh=el<dur;
+  const wedges=RL.map((_,i)=>{const a=P(i*45-22.5,96),b=P(i*45+22.5,96);
+    return `<path d="M0 0L${a[0]} ${a[1]}A96 96 0 0 1 ${b[0]} ${b[1]}Z" fill="${i%2?'#17694b':'#8f1d2c'}" stroke="#ffd35a" stroke-width="1.4"/><text transform="rotate(${i*45})" y="-77" text-anchor="middle" font-size="13" font-weight="700" fill="#fff7e0" opacity=".9">${i+1}</text>`}).join('');
+  return `<svg viewBox="-120 -120 240 240" role="img" aria-label="Roleta girando"><g class="wh" style="--end:${end}deg;${fresh?`animation:wheelspin ${dur}s cubic-bezier(.12,.7,.1,1) ${-el}s both`:`transform:rotate(${end}deg)`}">${wedges}</g><circle r="98" fill="none" stroke="#ffd35a" stroke-width="4"/><circle r="12" fill="#ffd35a" stroke="#7a5a00" stroke-width="2"/><polygon points="0,-88 -10,-114 10,-114" fill="#fff7e0" stroke="#7a5a00" stroke-width="2"/></svg>`;
+}
+function spin(el,opts,end,n=30,slow=false,cb){
+  if(slow){
+    let i=0;
+    const step=()=>{if(++i>=n){el.textContent=end;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');if(cb)cb();return}
+      el.textContent=opts[rnd(opts.length)];timer=setTimeout(step,70+210*(i/n)**2)};
+    step();return;
+  }
+let i=0;timer=setInterval(()=>{el.textContent=++i<30?opts[rnd(opts.length)]:end;if(i>=30){clearInterval(timer);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}},100)}
+function payHtml(p){
+  if(!p.show)return '<h1 class="pop">Lance válido!</h1><p>Preparando as combinações de pagamento…</p>';
+  const n=p.list.length,roll=S.cur.roll,k=n<=24?1:n<=48?.66:.56;
+  return `<p class="ph" style="font-size:${2.8*k}vw">${esc(who(p.k))} vai pagar ${money(p.v)}</p><h2 class="ph2" style="font-size:${4.6*k}vw">${p.more?n+" combinações com menos notas":"Combinações possíveis"}</h2>${roll>=0?`<p class="rn" style="font-size:${2.4*k}vw">Roleta: ${esc(rname(roll))}</p>`:''}<div class="tvc">${p.list.map((x,i)=>`<div class="cb${p.sel===i?' sel':''}"><b>${i+1}</b>${ctv(x)}</div>`).join('')}</div>`;
+}
+// Ajusta colunas e tamanho da letra medindo a tela: maior letra que cabe sem rolar.
+function fitCombos(){
+  const l=document.querySelector('#tvbox .tvc');if(!l)return;
+  const n=l.children.length,first=document.getElementById('tvbox').firstElementChild;
+  const W=innerWidth*0.94,maxF=Math.floor(Math.min(innerHeight*0.075,innerWidth*0.04));
+  let best=null;
+  for(let cols=1;cols<=6;cols++){
+    const lines=Math.ceil(n/cols);
+    l.style.gridTemplateColumns=`repeat(${cols},auto)`;l.style.gridTemplateRows=`repeat(${lines},auto)`;
+    let lo=9,hi=maxF,f=0;
+    while(lo<=hi){
+      const mid=(lo+hi)>>1;l.style.fontSize=mid+'px';
+      const r=l.getBoundingClientRect(),hdr=r.top-first.getBoundingClientRect().top;
+      if(r.width<=W&&hdr+r.height<=innerHeight*0.93){f=mid;lo=mid+1}else hi=mid-1;
+    }
+    if(f&&(!best||f>best.f))best={f,cols,lines};
+  }
+  if(!best)best={f:9,cols:6,lines:Math.ceil(n/6)};
+  l.style.fontSize=best.f+'px';l.style.gridTemplateColumns=`repeat(${best.cols},auto)`;l.style.gridTemplateRows=`repeat(${best.lines},auto)`;
+}
+const fit=n=>{for(const f of [10,9,8,7,6,5.5,5,4.5,4,3.5])if(Math.ceil(n/(88/(0.52*f)))*f*1.15<=46)return f;return 3};
+const WAIT='<h1 class="pop">Leilão de Natal</h1><p>🎄 Já vai começar 🎄</p>';
+function tv(){
+  const c=S.cur,d=S.draw,b=S.banner,o=S.tv,last=lastOffer();
+  const show=w=>{$('ban').className=w==='ban'?'on':'';$('vic').className=w==='vic'?'on':''};
+  if(S.refused&&S.refused.id!==lastRef){lastRef=S.refused.id;if(Date.now()-S.refused.id<10000){$('banp').textContent=who(S.refused.k)+', '+(S.refused.m||'confira as suas notas')+'.';show('ban');clearTimeout(bt);bt=setTimeout(()=>show(''),4500)}}
+  if(S.accepted&&S.accepted.id!==lastAcc){lastAcc=S.accepted.id;if(Date.now()-S.accepted.id<10000){$('vicp').textContent=(S.names[S.accepted.k]||'Kit '+(S.accepted.k+1))+', seu lance de '+money(S.accepted.v)+' é válido!';$('vicc').innerHTML=fall(['🎉','⭐','🎄','🎁'],40);show('vic');clearTimeout(bt);bt=setTimeout(()=>show(''),PAY_DELAY*1000)}}
+  $('proc').className=S.proc&&!o?'on':'';if(S.proc)$('procp').textContent='Conferindo o lance de '+money(S.proc.v);
+  const key=o?'o'+o.id:S.pay?'p'+S.pay.id+','+S.pay.sel+','+S.pay.show:d?'d'+d.id+'k'+d.kit:b?'w'+S.log.length:c.open?['r',S.log.length,c.offers.length,last,c.roll,c.rollId].join():'idle';
+  if(key===tvKey)return;
+  tvKey=key;clearInterval(timer);if(key[0]==='w')show('');
+  const txt=last?money(last):'';
+  const startRoll=!o&&!S.pay&&!d&&!b&&c.open&&c.rollId&&c.rollId!==lastRoll;
+  $('tvbox').innerHTML=o?(o.mode==='msg'?`<h1 class="pop" style="font-size:${fit(o.text.length)}vw">${esc(o.text)}</h1>`:o.mode==='vaca'?vacaHtml(o.names):o.mode==='rules'?rulesHtml(o.text):WAIT)
+   :S.pay?payHtml(S.pay)
+   :d?`<p>Vai até a mesa:</p><h1 id="who">${esc(d.name)}</h1>${d.kit===null?'<p>Escolha o seu kit!</p>':`<h2 class="pop">Kit ${d.kit+1}</h2>`}`
+   :b?`<p>${esc(b.prize)}${b.test?' (teste)':''}</p><h1 class="pop">${esc(S.names[b.k]||'Kit '+(b.k+1))}</h1><h2>Arrematou por ${money(b.v)}</h2>${fall(['🎉','⭐','🎄','🎁'],50)}`
+   :c.open?`<p>Prêmio ${won()+1}</p><h1 class="sm">${esc(c.prize.startsWith('?')?'Caixa misteriosa':c.prize||'Prêmio')}</h1>${c.rollId?`<h2 id="reel" class="pop rl">${rtv(c.roll)}</h2>`:''}${last?`<div class="offer pop" style="font-size:${Math.min(c.rollId?19:24,150/txt.length).toFixed(1)}vw">${txt}</div>`:`<h2 id="fz" ${startRoll?'hidden':''}>Façam seus lances</h2>`}`
+   :WAIT;
+  $('tv').classList.toggle('calm',!!(o?o.mode==='vaca':S.pay&&S.pay.show));
+  if(S.pay&&S.pay.show&&!o)fitCombos();if(o&&o.mode==='vaca')fitVaca();
+  if(!o&&d&&d.kit===null)spin($('who'),list(S.people),d.name);
+  const wheel=on=>{$('wheel').className=on?'on':'';$('tvbox').classList.toggle('over',on)};
+  if(startRoll){
+    lastRoll=c.rollId;
+    spin($('reel'),RL.map((_,i)=>rtv(i)),rtv(c.roll),30,true,()=>{const f=$('fz');if(f){f.hidden=false;f.classList.add('pop')}});
+    $('wheel').innerHTML=wheelSvg(c.roll,c.rollId,0);wheel(true);clearTimeout(wt);wt=setTimeout(()=>wheel(false),6200);
+  }else if(o||S.pay||d||b||!c.open)wheel(false);
+}
+function startTv(){
+  if(!doc){$('st').textContent='A tela da TV precisa do armazenamento, indisponível aqui.';return}
+  stopPay();document.body.className='tv';$('snow').innerHTML=fall(['❄','•'],40);lastRoll=S.cur.rollId||0;tv();
+  doc.onSnapshot(s=>{if(s.exists){load(s.data().json);tv()}},()=>{$('tvbox').textContent='Conexão perdida. Recarregue a página.'});
+}
+// Endereços: ...#tv abre direto como tela da TV; ...#central abre só a central do leiloeiro.
+const modo=()=>location.hash==='#tv'?'tv':location.hash==='#central'?'central':'';
+const MODO=modo();
+if(MODO==='central')$('gotv').hidden=true;
+if(MODO==='tv'){document.body.className='tv';$('tvbox').textContent='Conectando…'}
+addEventListener('hashchange',()=>{if(modo()!==MODO){try{location.reload()}catch(e){}}});
+$('gotv').onclick=startTv;
+addEventListener('resize',()=>{if(document.body.className==='tv'&&((S.tv&&(S.tv.mode==='rules'||S.tv.mode==='vaca'))||(S.pay&&S.pay.show))){tvKey='';tv()}});
+
+(async()=>{
+  const use=window.claude&&claude.use;
+  dl=use?await claude.use('downloads'):null;
+  const db=use?await claude.use('db'):null;
+  if(!db){$('st').textContent='Atenção: sem armazenamento nesta visualização. Os dados somem ao fechar.';if(MODO==='tv')$('tvbox').textContent='A tela da TV precisa do armazenamento, indisponível aqui.';return render()}
+  try{
+    const d=db.doc('leilao/estado'),s=await d.get();
+    if(s.exists)load(s.data().json);
+    else if(s.metadata&&s.metadata.fromCache)throw 0;
+    doc=d;$('st').textContent='Pronto. Comande tudo por uma só janela.';render();if(MODO==='tv')startTv();else if(fase()==='espera')espera();
+  }catch(e){$('st').textContent='Não foi possível ler os dados salvos. Recarregue a página.';if(MODO==='tv')$('tvbox').textContent='Não foi possível conectar. Recarregue a página.'}
+})();
+</script>
+</body></html>

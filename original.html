@@ -1,0 +1,482 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leilão de Natal: mesa do leiloeiro</title>
+<meta name="claude:search" content="Sistema de controle de um leilão de Natal com dinheiro fictício. O leiloeiro mostra na TV os valores propostos, arremata, confere se o participante consegue pagar o valor sem troco, dá baixa nas carteiras e exporta a auditoria.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3ef;--card:#fff;--tx:#14271e;--mu:#52665b;--ac:#a8232f;--on:#fff;--ln:#c5d3ca;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1f18;--card:#172b22;--tx:#e9f2ec;--mu:#9fb5a8;--ac:#ef6a72;--on:#210608;--ln:#2e4a3c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1f18;--card:#172b22;--tx:#e9f2ec;--mu:#9fb5a8;--ac:#ef6a72;--on:#210608;--ln:#2e4a3c}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:16px}
+h1{font-size:30px;margin:4px 0}h2{font-size:20px;margin:0 0 10px}
+section{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:14px;margin:14px 0}
+input,select,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:7px 9px}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}button.p{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:700}
+button.g{background:#2a9d5c;border-color:#2a9d5c;color:#fff;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}
+.n{width:62px}label{font-size:13px;color:var(--mu);display:grid}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--ln);padding:5px 7px;text-align:right;white-space:nowrap}
+td.l,th.l{text-align:left}small,.mu{color:var(--mu)}.big{font-size:24px;font-weight:700;color:var(--ac)}
+#tv{position:fixed;inset:0;display:none;place-content:center;text-align:center;overflow:hidden;background:#0b3b2a;color:#fff7e0;z-index:20}
+.tv #tv{display:grid}.tv main{display:none}
+#tvbox{position:relative;padding:4vw;font-size:3.5vw}#tvbox h1{font-size:9vw;line-height:1.05;margin:1vw}#tvbox h1.sm{font-size:6vw}#tvbox h2{font-size:6vw;color:#ffd35a;margin:1vw}#tvbox .rules{width:86vw;text-align:left}#tvbox .rules h2{font-size:1.4em;margin:0 0 .5em;line-height:1.25}#tvbox .rules p{font-size:1em;margin:0 0 .6em;line-height:1.25}
+#tvbox h2.rl{font-size:4.6vw;line-height:1.15;white-space:pre-line}#tvbox p{margin:0}
+.offer{font-weight:700;line-height:1.05;color:#ffd35a;text-shadow:0 .5vw 0 #7a5a00,0 0 5vw rgba(255,211,90,.55);margin:2vw 0;white-space:nowrap}
+#tv i{position:fixed;top:-10vh;font-style:normal;font-size:2.5vw;animation:fall 6s linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translateY(120vh) rotate(360deg)}}
+.pop{animation:pop .8s cubic-bezier(.2,1.6,.4,1) both}@keyframes pop{from{transform:scale(.2);opacity:0}}
+.kits{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.kits button{font-size:22px;padding:12px 0}.kits button:disabled{opacity:.25}
+dialog{background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:10px;max-width:420px}textarea{font:inherit;width:260px;max-width:100%;background:var(--card);color:var(--tx)}
+#bidlg{max-width:680px;width:calc(100vw - 32px)}#bidlg button{font-size:17px;padding:9px 16px}#bidlg .n{width:56px;padding:7px 4px;text-align:center}
+#bv{font-size:34px;font-weight:700;width:300px}#bk{font-size:18px}
+#bidlg input::-webkit-inner-spin-button{display:none}#bidlg input[type=number]{-moz-appearance:textfield}
+.good{color:#2a9d5c;font-weight:700}.bad{color:var(--ac);font-weight:700}
+#ban{position:fixed;inset:0;z-index:30;display:none;place-content:center;text-align:center;background:rgba(110,0,10,.94);color:#fff}
+#ban.on{display:grid;animation:shake .5s}
+.no{width:22vw;height:22vw;border-radius:50%;background:#e1111c;border:1.2vw solid #fff;margin:0 auto 3vw;position:relative}
+.no::after{content:"";position:absolute;left:18%;right:18%;top:42%;height:16%;background:#fff;border-radius:1vw}
+#ban h1{font-size:8vw;margin:0}#ban p{font-size:4vw;margin:1vw}
+@keyframes shake{20%{transform:translateX(-2vw)}40%{transform:translateX(2vw)}60%{transform:translateX(-1vw)}80%{transform:translateX(1vw)}}
+#vic{position:fixed;inset:0;z-index:30;display:none;place-content:center;text-align:center;overflow:hidden;background:radial-gradient(circle at 50% 40%,#1c8a4f,#0b3b2a 72%);color:#fff7e0}
+#vic.on{display:grid}
+.yes{width:22vw;height:22vw;border-radius:50%;background:#ffd35a;border:1.2vw solid #fff7e0;margin:0 auto 3vw;position:relative;box-shadow:0 0 6vw #ffd35a}
+.yes::after{content:"";position:absolute;left:32%;top:14%;width:26%;height:50%;border:solid #0b3b2a;border-width:0 2.2vw 2.2vw 0;transform:rotate(45deg)}
+#vic h1{font-size:8vw;margin:0}#vic p{font-size:4vw;margin:1vw}
+#proc{position:fixed;inset:0;z-index:25;display:none;place-content:center;text-align:center;background:radial-gradient(circle at 50% 40%,#ffa733,#c85a00 78%);color:#fff}
+#proc.on{display:grid}
+.spin{width:14vw;height:14vw;border:1.6vw solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;margin:0 auto 3vw;animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+#proc h1{font-size:8vw;margin:0}#proc p{font-size:4vw;margin:1vw}
+.combos{display:grid;gap:5px;max-height:42vh;overflow:auto;margin-top:8px}
+.cbtn{text-align:left;font-size:17px;padding:8px 12px}.cbtn b{display:inline-block;min-width:2em;color:var(--ac)}.cbtn small{float:right}
+.cbtn.sel{background:#ffd35a;color:#14271e;border-color:#c99a00;font-weight:700}.cbtn.sel b{color:#14271e}
+.tvc{display:grid;grid-auto-flow:column;gap:.15em 1.5em;text-align:left;justify-content:center;margin-top:.8vw}
+#tvbox .cb{white-space:nowrap;padding:0 .3em}#tvbox .cb b{display:inline-block;min-width:1.6em;margin-right:.4em;color:#ffd35a}
+#tvbox .cb.sel{background:#ffd35a;color:#0b3b2a;border-radius:.3em;font-weight:700}#tvbox .cb.sel b{color:#0b3b2a}
+#tvbox p.ph{margin:.3vw 0}#tvbox h2.ph2{margin:.3vw 0}#tvbox p.rn{color:#ffd35a;margin:.3vw 0}#tv.calm #snow{opacity:.18}
+#wheel{position:fixed;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .5s;pointer-events:none}
+#wheel.on{opacity:1}
+#wheel svg{width:min(90vh,90vw);height:min(90vh,90vw);filter:drop-shadow(0 0 2vw rgba(0,0,0,.55))}
+#tvbox h1,#tvbox h2,#tvbox p{text-shadow:0 .2vw 1vw rgba(0,0,0,.7)}
+#tvbox{transition:background .4s}#tvbox.over{background:rgba(6,32,22,.76);border-radius:3vw}
+@keyframes wheelspin{from{transform:rotate(0deg)}to{transform:rotate(var(--end))}}
+.pcwheel{display:flex;justify-content:center}.pcwheel svg{width:170px;height:170px}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}#tv i{display:none}.pop,#ban.on{animation:none}.wh{animation:none!important;transform:rotate(var(--end))}}
+</style>
+<main>
+<h1>Central do leiloeiro</h1>
+<button id="gotv">Usar esta janela como tela da TV</button>
+<div id="st" class="mu" role="status">Carregando…</div>
+<div id="app"></div>
+</main>
+<div id="tv"><div id="snow"></div><div id="wheel"></div><div id="tvbox"></div><div id="proc"><div class="spin"></div><h1>Processando…</h1><p id="procp"></p></div><div id="ban"><div class="no"></div><h1>Lance recusado</h1><p id="banp"></p></div><div id="vic"><div class="yes pop"></div><h1>Lance aceito!</h1><p id="vicp"></p><div id="vicc"></div></div></div><dialog id="dlg"></dialog><dialog id="bidlg"></dialog>
+<script>
+const D=[200,100,50,20,10,5,2];
+// Roleta: cada resultado muda o valor de uma ou duas notas, só naquela rodada ([índice da nota, novo valor]).
+const RL=[[[0,20]],[[1,10]],[[2,500]],[[3,200]],[[5,50]],[[6,200]],[[0,20],[6,200]],[[1,10],[5,50]]];
+const K=[[6,'3332311'],[2,'3322311'],[4,'3323312'],[2,'3332312'],[2,'3322312'],[2,'3324231'],[2,'3332231'],[2,'3324222'],[2,'3332222']].flatMap(([q,s])=>Array.from({length:q},()=>[...s].map(Number)));
+const blank=()=>({prize:'',test:false,offers:[],roll:-1,rollId:0,open:false});
+let S={names:Array(24).fill(''),log:[],cur:blank(),people:'',prizes:'',draw:null,banner:null,tv:null,rules:null,proc:null,pay:null},doc=null,dl=null,chain=Promise.resolve(),msg='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fv=r=>{const v=[...D];(RL[r]||[]).forEach(([i,x])=>v[i]=x);return v};
+const val=(n,r=-1)=>{const v=fv(r);return n.reduce((t,q,i)=>t+q*v[i],0)};
+const money=v=>'R$ '+v.toLocaleString('pt-BR');
+const notes=n=>n.map((q,i)=>q?q+' × R$ '+D[i]:'').filter(Boolean).join(', ');
+const who=k=>'Kit '+(+k+1)+(S.names[k]?' ('+S.names[k]+')':'');
+const paidOk=()=>S.log.filter(e=>e.status==='ok'&&!e.test);
+const wallet=k=>paidOk().filter(e=>e.kit==k).reduce((w,e)=>w.map((q,i)=>q-e.paid[i]),[...K[k]]);
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const rname=r=>r==null||r<0?'sem roleta':RL[r].map(([i,x])=>'nota de R$ '+D[i]+' vale R$ '+x).join(' e ');
+const rtv=r=>RL[r].map(([i,x])=>'Nota de R$ '+D[i]+' vale R$ '+x).join('\n');
+const load=j=>{S={...S,...JSON.parse(j)};S.cur={...blank(),...S.cur}};
+
+function save(){
+  if(!doc)return;
+  const json=JSON.stringify(S);$('st').textContent='Salvando…';
+  chain=chain.then(()=>doc.set({json})).then(()=>$('st').textContent='Salvo.')
+   .catch(()=>$('st').textContent='Não salvou. Exporte a auditoria e recarregue a página.');
+}
+function entry(status,x){
+  const c=S.cur;
+  S.log.push({n:S.log.length+1,at:new Date().toLocaleString('pt-BR'),prize:c.prize||'Lote sem nome',test:c.test,roll:c.roll,kit:x?x.k:null,paid:x?x.n:null,value:x?x.v:0,offers:c.offers,status,note:''});
+  S.banner=x?{k:x.k,prize:pname(c.prize||'Lote sem nome'),v:x.v,test:c.test}:null;
+  S.cur=blank();S.tv=null;S.proc=null;S.pay=null;
+}
+
+// Validade: o kit precisa formar o valor exato com as notas que tem (sem troco).
+// Entre as combinações possíveis, sugere a com menos notas e, em empate, com menos notas grandes.
+const lex=(a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]<b[i];return false};
+const cnt=n=>n.reduce((a,b)=>a+b,0);
+const ctext=n=>n.map((q,i)=>q?q+' × R$ '+D[i]:'').filter(Boolean).join(' + ');
+const ctv=n=>n.map((q,i)=>q?q+'×R$'+D[i]:'').filter(Boolean).join(' + ');
+// Todas as combinações de notas do kit que formam o valor exato. Ordem: menos notas primeiro; empate: menos notas grandes.
+function combos(w,v,m){
+  const f=fv(m),cur=Array(7).fill(0),out=[];
+  (function go(i,left){
+    if(i===7){if(left===0)out.push([...cur]);return}
+    for(let q=0;q<=w[i]&&q*f[i]<=left;q++){cur[i]=q;go(i+1,left-q*f[i])}
+    cur[i]=0;
+  })(0,v);
+  return out.sort((a,b)=>cnt(a)-cnt(b)||(lex(a,b)?-1:lex(b,a)?1:0));
+}
+function check(k,v){
+  const w=wallet(k),m=S.cur.roll,tot=val(w,m);
+  if(tot<v)return{ok:false,pc:who(k)+' tem '+money(tot)+' em notas'+(m>=0?' nesta rodada':'')+' e não cobre '+money(v)+'.',tv:'saldo insuficiente'};
+  const list=combos(w,v,m);
+  if(!list.length)return{ok:false,pc:who(k)+' não consegue formar exatamente '+money(v)+' com as notas que tem ('+notes(w)+'). Não há troco.',tv:'não consegue pagar esse valor sem troco'};
+  return{ok:true,list};
+}
+
+function round(){
+  const c=S.cur;
+  if(!c.open)return openPanel();
+  return `<section><h2>Rodada ${S.log.length+1}: ${esc(pname(c.prize||'Prêmio'))}${c.test?' (teste)':''}</h2>
+  <div class="row"><button class="p" data-a="bids">Abrir janela de lances</button><button data-a="cancel">Cancelar rodada</button></div>
+  <p>Valores já mostrados na TV: ${c.offers.length?c.offers.map(money).join(' → '):'<span class="mu">nenhum</span>'}</p>
+  ${c.rollId?`<p>Roleta: <b>${rname(c.roll)}</b></p>`:''}<p role="alert">${esc(msg)}</p></section>`;
+}
+function wallets(){
+  let tot=Array(7).fill(0),out=0;
+  const rows=K.map((_,k)=>{const w=wallet(k);w.forEach((q,i)=>tot[i]+=q);
+    return`<tr><td>${k+1}</td><td class="l"><input data-name="${k}" value="${esc(S.names[k])}" aria-label="Nome do kit ${k+1}"></td>${w.map(q=>`<td>${q}</td>`).join('')}<td>${money(val(w))}</td></tr>`}).join('');
+  paidOk().forEach(e=>out+=e.paid.reduce((a,b)=>a+b));
+  const left=tot.reduce((a,b)=>a+b);
+  return`<section><h2>Carteiras</h2><p>${left} notas nas carteiras + ${out} retiradas = ${left+out} ${left+out===400?'(confere)':'(NÃO confere)'}</p>
+  <div class="scroll"><table><tr><th>Kit</th><th class="l">Nome</th>${D.map(d=>`<th>R$ ${d}</th>`).join('')}<th>Saldo</th></tr>${rows}
+  <tr><th></th><th class="l">Total</th>${tot.map(q=>`<th>${q}</th>`).join('')}<th></th></tr></table></div></section>`;
+}
+function audit(){
+  return`<section><h2>Auditoria</h2><button data-a="csv" ${dl?'':'hidden'}>Baixar CSV</button>
+  ${S.log.length?'':'<p class="mu">As rodadas encerradas aparecem aqui.</p>'}
+  ${[...S.log].reverse().map(e=>`<p><b>${e.n}. ${esc(e.prize)}</b> ${e.test?'(teste) ':''}<small>${e.at}, ${rname(e.roll)}</small><br>
+  ${e.kit===null?'Rodada cancelada':esc(who(e.kit))+' pagou '+notes(e.paid)+' (vale '+money(e.value)+')'}
+  <br><small>${e.offers&&e.offers.length?'Valores na TV: '+e.offers.map(money).join(' → '):'Sem valores mostrados'}</small>
+  ${e.status==='estornado'?'<br><b>Estornado: '+esc(e.note)+'</b>':e.status==='ok'&&!e.test?`<br><input id="why${e.n}" placeholder="Motivo do estorno"> <button data-a="void" data-k="${e.n}">Estornar</button>`:''}</p>`).join('')}</section>`;
+}
+const RULES0='Regras:\n1. Não pode juntar o dinheiro com outra pessoa\n2. Não pode trocar nota com outra pessoa\n3. Não tem troco.\n4. Lance válido é aquele em que dá para pagar o valor EXATO com as notas do seu kit. Não há troco, e é proibido trocar, emprestar ou juntar notas com outros.';
+const rulesText=()=>S.rules==null?RULES0:S.rules;
+function projectRules(){
+  const t=rulesText();
+  if(!t.trim()){tvErr='O texto das regras está vazio. Escreva algo em "Editar texto das regras".';rOpen=true;render();return}
+  S.tv={mode:'rules',text:t,id:Date.now()};save();render();
+}
+function fitRules(L,title){
+  const W=innerWidth*0.86,H=innerHeight*0.84;
+  for(let f=Math.min(innerWidth*0.055,innerHeight*0.1);f>=12;f--){
+    const c=W/(f*0.56);let h=title?f*1.4*1.25+f*0.5:0;
+    for(const x of L)h+=Math.ceil(x.length/c)*f*1.25+f*0.6;
+    if(h<=H)return f;
+  }
+  return 12;
+}
+function rulesHtml(t){
+  const L=t.split('\n').map(x=>x.trim()).filter(Boolean);
+  const title=L[0]&&L[0].endsWith(':')?L.shift():'';
+  return `<div class="rules" style="font-size:${fitRules(L,title)}px">${title?`<h2 class="pop">${esc(title)}</h2>`:''}${L.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`;
+}
+function tvPanel(){
+  const o=S.tv;
+  const st=tvErr?`<span class="bad">${esc(tvErr)}</span>`:o?(o.mode==='msg'?'Na TV agora: a mensagem «'+esc(o.text)+'».':o.mode==='rules'?'Na TV agora: as regras.':'Na TV agora: a tela de espera.')+' Ao sortear, abrir o leilão ou mostrar um valor, a TV volta a acompanhar o leilão.':'A TV está acompanhando o leilão.';
+  return `<section><h2>Mensagem para a TV</h2><div class="row"><label style="flex:1;min-width:240px">Texto (Enter projeta)<input id="tvtxt" maxlength="200" autocomplete="off" placeholder="Ex.: Intervalo de 5 minutos" value="${esc(tvDraft)}"></label><button class="p" data-a="tvmsg">Projetar na TV</button><button data-a="tvwait">Projetar tela de espera</button><button data-a="tvrules">Projetar regras</button></div>
+  <details id="rulesdet" ${rOpen?'open':''}><summary>Editar texto das regras</summary><label>A primeira linha, se terminar com dois pontos, vira o título. Cada linha seguinte aparece como uma regra.<textarea id="rulestxt" rows="9" style="width:100%;box-sizing:border-box">${esc(rulesText())}</textarea></label><div class="row"><button data-a="rulesreset">Restaurar texto inicial</button></div></details>
+  <p class="mu" role="status">${st}</p></section>`;
+}
+function projectMsg(){
+  const t=tvDraft.trim();
+  if(!t){tvErr='Digite a mensagem antes de projetar.';render();return $('tvtxt').focus()}
+  S.tv={mode:'msg',text:t,id:Date.now()};save();render();$('tvtxt').focus();
+}
+function render(){$('app').innerHTML=tvPanel()+stage()+round()+wallets()+audit()}
+
+function csv(){
+  const q=s=>'"'+String(s).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  const rows=[['Rodada','Data','Prêmio','Tipo','Roleta','Vencedor','Notas pagas','Valor (R$)','Valores mostrados na TV (R$)','Situação','Motivo']];
+  S.log.forEach(e=>rows.push([e.n,e.at,e.prize,e.test?'teste':'oficial',rname(e.roll),e.kit===null?'':who(e.kit),e.paid?notes(e.paid):'',e.value,(e.offers||[]).join(' > '),e.status==='cancelada'?'cancelada':e.status==='ok'?'arrematado':'estornado',e.note]));
+  dl.save({filename:'auditoria-leilao.csv',data:'\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')}).catch(()=>$('st').textContent='Download não concluído.');
+}
+$('app').addEventListener('input',e=>{if(e.target.id==='prize'){S.cur.prize=e.target.value}if(e.target.id==='tvtxt')tvDraft=e.target.value;if(e.target.id==='rulestxt')S.rules=e.target.value});
+$('app').addEventListener('toggle',e=>{if(e.target.id==='rulesdet')rOpen=e.target.open},true);
+$('app').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tvtxt'){e.preventDefault();tvErr='';projectMsg()}});
+$('app').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='prize')save();
+  if(t.id==='test'){S.cur.test=!!t.value;save();render()}
+  if(t.id==='rulestxt'){S.rules=t.value;save()}
+  if(t.dataset.name){S.names[t.dataset.name]=t.value.trim();save()}
+  const f=t.dataset.list;if(f){S[f]=t.value;keep=true;save();render()}
+});
+$('app').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,k=b.dataset.k;msg='';tvErr='';
+  if(a==='tvmsg')return projectMsg();
+  if(a==='tvrules')return projectRules();
+  if(a==='tvwait'){S.tv={mode:'wait',id:Date.now()};save();return render()}
+  if(a==='csv')return csv();
+  if(a==='bids')return openBids();
+  if(extra(a,k))return;
+  if(a==='void'){
+    const why=$('why'+k).value.trim();
+    if(!why){$('why'+k).focus();$('why'+k).placeholder='Escreva o motivo';return}
+    const x=S.log[k-1];x.status='estornado';x.note=why+' ('+new Date().toLocaleString('pt-BR')+')';
+  }
+  save();render();
+});
+
+const list=t=>t.split('\n').map(x=>x.trim()).filter(Boolean);
+const won=()=>paidOk().length;
+const pname=p=>p.replace(/^\?\s*/,'');
+const free=()=>list(S.people).filter(n=>!S.names.includes(n));
+let keep=false,rOpen=false,tvDraft='',tvErr='',tvKey='',timer,lastRef=0,lastAcc=0,lastRoll=0,bt,wt;
+function stage(){
+  const d=S.draw,f=free();
+  return `<section><h2>Sorteio dos kits</h2>${d&&d.kit===null?`<p class="big">${esc(d.name)}</p><p>Toque no kit que a pessoa pegou:</p><div class="kits">${K.map((_,k)=>`<button data-a="pick" data-k="${k}" ${S.names[k]?'disabled':''}>${k+1}</button>`).join('')}</div>`
+  :`<div class="row"><button class="p" data-a="draw1" ${f.length?'':'disabled'}>Sortear próximo nome</button>${d?'<button data-a="hide">Fechar sorteio na TV</button>':''}<span class="mu">${f.length} na fila, ${S.names.filter(Boolean).length} com kit</span></div>`}
+  <details ${keep||!list(S.people).length?'open':''}><summary>Participantes e prêmios</summary><div class="row"><label>Nomes diferentes, um por linha<textarea data-list="people" rows="8">${esc(S.people)}</textarea></label><label>Prêmios na ordem (? no início = surpresa)<textarea data-list="prizes" rows="8">${esc(S.prizes)}</textarea></label></div><button data-a="reset">Zerar sorteio e leilão</button></details></section>`;
+}
+function openPanel(){
+  const c=S.cur;if(!c.prize)c.prize=list(S.prizes)[won()]||'';
+  return `<section><h2>Prêmio ${won()+1}</h2><div class="row"><label>Prêmio<input id="prize" value="${esc(c.prize)}"></label><label>Tipo<select id="test"><option value="">Oficial</option><option value="1" ${c.test?'selected':''}>Teste (não dá baixa)</option></select></label><button class="p" data-a="open">Abrir leilão na TV</button></div></section>`;
+}
+function ask(text,yes){
+  const d=$('dlg');d.innerHTML=`<p class="big">${text}</p><div class="row"><button class="p" id="ok">Confirmar</button><button id="no">Voltar</button></div>`;
+  $('ok').onclick=()=>{d.close();yes();save();render()};$('no').onclick=()=>d.close();d.showModal();
+}
+function info(text){const d=$('dlg');d.innerHTML=`<p class="big">${text}</p><div class="row"><button class="p" id="ok">Entendi</button></div>`;$('ok').onclick=()=>d.close();d.showModal()}
+function extra(a,k){
+  if(a==='draw1'){const f=free();S.draw={name:f[rnd(f.length)],kit:null,id:Date.now()};S.banner=null;S.tv=null}
+  else if(a==='pick'){ask(`${esc(S.draw.name)} ficou com o kit ${+k+1}?`,()=>{S.tv=null;S.names[k]=S.draw.name;S.draw.kit=+k;if(!free().length)info('Todos os nomes da lista já foram sorteados. Já pode abrir o leilão.')});return true}
+  else if(a==='cancel'){ask('Cancelar esta rodada e apagar os valores mostrados?',()=>entry('cancelada',null));return true}
+  else if(a==='reset'){ask('Apagar os kits sorteados e todas as rodadas?',()=>{S={...S,names:Array(24).fill(''),log:[],cur:blank(),draw:null,banner:null,tv:null,proc:null,pay:null}});return true}
+  else if(a==='rulesreset'){rOpen=true;ask('Restaurar o texto inicial das regras? As alterações feitas serão perdidas.',()=>{S.rules=null});return true}
+  else if(a==='hide'){S.draw=null;S.tv=null}
+  else if(a==='open'){S.cur.open=true;S.draw=S.banner=null;S.tv=null;setTimeout(openBids,0)}
+  else return false;
+  save();render();return true;
+}
+
+// Janela de lances do leiloeiro: valores para a TV, arrematar, quem deu o lance, conferência e baixa.
+let bm=null,pk=-1;
+const lastOffer=()=>S.cur.offers[S.cur.offers.length-1];
+const bmsg=()=>{const m=bm;bm=null;return m?`<p class="${m.c}" role="alert">${esc(m.t)}</p>`:'<p role="alert"></p>'};
+function bidView(){
+  const c=S.cur,last=lastOffer();
+  $('bidlg').innerHTML=`<h2>${esc(pname(c.prize||'Prêmio'))}${c.test?' (teste)':''}</h2>
+  <p class="mu">Digite o valor proposto e aperte Enter: ele aparece na TV em letras grandes e o campo é limpo para o próximo.</p>
+  <div class="row"><label>Valor proposto<input id="bv" inputmode="numeric" autocomplete="off" placeholder="R$"></label><button class="p" id="btv">TV</button><button class="g" id="barr" ${last?'':'disabled'}>Arrematar</button></div>
+  ${bmsg()}
+  <p>Na TV agora: <b>${last?money(last):'nada ainda'}</b> <button id="bundo" ${last?'':'disabled'}>Apagar último</button></p>
+  <p class="mu">${c.offers.length?'Valores: '+c.offers.map(money).join(' → '):''}</p>
+  ${c.rollId?`<div class="pcwheel">${wheelSvg(c.roll,c.rollId,(Date.now()-c.rollId)/1000)}</div>`:''}
+  <div class="row"><button id="bspin" ${c.offers.length||c.rollId?'disabled':''}>Girar roleta</button><span class="mu">${c.rollId?'Roleta: '+rname(c.roll):'Opcional, só antes do primeiro valor.'}</span><button id="bfim">Fechar</button></div>`;
+}
+function whoView(){
+  const v=lastOffer(),named=S.names.flatMap((x,i)=>x?[i]:[]);
+  $('bidlg').innerHTML=`<h2>Arrematar por ${money(v)}</h2><p>Quem deu esse lance?</p>
+  <div class="row"><label>Participante<select id="bk"><option value="">Escolha</option>${named.map(i=>`<option value="${i}">${esc(who(i))}</option>`).join('')}</select></label><button class="g" id="bval">Validar</button><button id="bback">Voltar</button></div>
+  ${named.length?'':'<p class="bad">Nenhum kit foi sorteado ainda.</p>'}${bmsg()}`;
+  $('bk').focus();
+}
+const PAY_DELAY=5;
+let payT=0,cdI=0;
+const stopPay=()=>{clearTimeout(payT);clearInterval(cdI)};
+function goWho(){
+  stopPay();S.pay=null;S.tv=null;S.proc={id:Date.now(),v:lastOffer()};save();whoView();
+}
+function waitView(){
+  const p=S.pay;let n=PAY_DELAY;
+  $('bidlg').innerHTML=`<h2>Lance válido: ${esc(who(p.k))}</h2>
+  <p class="good">Validação concluída para ${money(p.v)}.</p>
+  <p>As combinações de pagamento aparecem na TV e aqui em <b id="cd">${n}</b> s.</p>
+  <div class="row"><button id="bback2">Voltar</button></div>`;
+  stopPay();
+  cdI=setInterval(()=>{n--;if($('cd'))$('cd').textContent=Math.max(n,0)},1000);
+  payT=setTimeout(()=>{stopPay();if(!S.pay)return;S.pay.show=true;save();comboView()},PAY_DELAY*1000);
+}
+function comboView(){
+  const p=S.pay,c=S.cur,n=p.list.length;
+  $('bidlg').innerHTML=`<h2>${esc(who(p.k))} paga ${money(p.v)}</h2>
+  <p>${n} ${n===1?'combinação possível':'combinações possíveis'}${c.roll>=0?' (roleta: '+rname(c.roll)+')':''}${c.test?'. Rodada de teste: nada é descontado':''}. Escolha a do participante: clique nela, ou digite o número e aperte Enter. Depois confirme.</p>
+  <div class="row"><label>Número<input id="pn" class="n" inputmode="numeric" autocomplete="off"></label><button class="g" id="pok" ${p.sel>=0?'':'disabled'}>Confirmar arremate</button><button id="bback2">Voltar</button></div>
+  <p id="pmsg" role="alert"></p>
+  <div class="combos">${p.list.map((x,i)=>`<button class="cbtn${p.sel===i?' sel':''}" data-i="${i}"><b>${i+1}</b> ${ctext(x)} <small>${cnt(x)} nota${cnt(x)>1?'s':''}</small></button>`).join('')}</div>`;
+  $('pn').focus();
+}
+function selectCombo(i){
+  const p=S.pay;if(!p||!p.show)return;
+  p.sel=i;save();
+  document.querySelectorAll('#bidlg .cbtn').forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));
+  $('pok').disabled=false;$('pn').value='';$('pmsg').textContent='';
+  const sel=document.querySelector('#bidlg .cbtn.sel');if(sel)sel.scrollIntoView({block:'nearest'});
+  $('pn').focus();
+}
+function openBids(){
+  const d=$('bidlg');if(!S.cur.open)return;
+  if((S.pay||S.proc)&&!d.open){S.pay=null;S.proc=null;save()}
+  bm=null;bidView();if(!d.open)d.showModal();$('bv').focus();
+}
+function sendOffer(){
+  const c=S.cur,raw=$('bv').value.replace(/\D/g,''),v=+raw,last=lastOffer();
+  if(!raw||!v||raw.length>7){bm={c:'bad',t:'Digite o valor em reais, só números (de R$ 1 a R$ 9.999.999).'};bidView();return $('bv').focus()}
+  c.offers.push(v);S.tv=null;save();render();
+  bm=last&&v<=last?{c:'bad',t:'Enviado para a TV, mas não é maior que o valor anterior ('+money(last)+').'}:{c:'good',t:'Enviado para a TV: '+money(v)};
+  bidView();$('bv').focus();
+}
+function undo(){
+  const c=S.cur;if(!c.offers.length)return;
+  c.offers.pop();S.tv=null;save();render();bm={c:'good',t:'Último valor apagado.'};bidView();$('bv').focus();
+}
+function spinR(){
+  const c=S.cur;if(c.offers.length||c.rollId)return;
+  c.roll=rnd(RL.length);c.rollId=Date.now();S.tv=null;save();render();
+  bm={c:'good',t:'Roleta: '+rname(c.roll)+'. A TV está girando.'};bidView();$('bv').focus();
+}
+function validate(){
+  const v=lastOffer(),p=$('bk').value;
+  if(p===''){bm={c:'bad',t:'Escolha quem deu o lance.'};return whoView()}
+  const k=+p,r=check(k,v);
+  if(!r.ok){S.refused={k,id:Date.now(),m:r.tv};save();bm={c:'bad',t:'Recusado: '+r.pc+' Escolha outro participante ou volte e mostre outro valor.'};return whoView()}
+  S.proc=null;S.accepted={k,id:Date.now(),v};S.pay={k,v,id:Date.now(),list:r.list,sel:-1,show:false};save();waitView();
+}
+function confirmPay(){
+  const p=S.pay,c=S.cur;
+  const err=t=>{$('pmsg').className='bad';$('pmsg').textContent=t};
+  if(!p||!p.show)return;
+  if(p.sel<0)return err('Escolha uma das combinações.');
+  const n=p.list[p.sel],w=wallet(p.k);
+  if(n.some((q,i)=>q>w[i])||val(n,c.roll)!==p.v)return err('Essa combinação não vale mais. Volte e valide de novo.');
+  entry('ok',{k:p.k,n,v:p.v});$('bidlg').close();save();render();
+}
+{
+  const bd=$('bidlg');
+  bd.addEventListener('keydown',e=>{
+    if(e.key!=='Enter')return;const t=e.target;
+    if(t.id==='bv'){e.preventDefault();sendOffer()}
+    else if(t.id==='bk'){e.preventDefault();validate()}
+    else if(t.id==='pn'){
+      e.preventDefault();const raw=t.value.trim();
+      if(!raw){confirmPay();return}
+      const i=+raw-1;
+      if(Number.isInteger(i)&&i>=0&&i<S.pay.list.length)selectCombo(i);
+      else{$('pmsg').className='bad';$('pmsg').textContent='Número inválido. Use de 1 a '+S.pay.list.length+'.';t.select()}
+    }
+  });
+  bd.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')e.target.select()});
+  bd.addEventListener('close',()=>{stopPay();if(S.proc||S.pay){S.proc=null;S.pay=null;save()}});
+  bd.addEventListener('click',e=>{
+    const id=e.target.id,cb=e.target.closest('.cbtn');
+    if(cb)selectCombo(+cb.dataset.i);
+    else if(id==='btv')sendOffer();
+    else if(id==='barr'){if(lastOffer())goWho()}
+    else if(id==='bundo')undo();
+    else if(id==='bspin')spinR();
+    else if(id==='bfim')bd.close();
+    else if(id==='bval')validate();
+    else if(id==='bback'){S.proc=null;save();bidView();$('bv').focus()}
+    else if(id==='bback2')goWho();
+    else if(id==='pok')confirmPay();
+  });
+}
+
+const fall=(ch,n)=>Array.from({length:n},()=>`<i style="left:${rnd(100)}%;animation-delay:${rnd(60)/10}s">${ch[rnd(ch.length)]}</i>`).join('');
+function wheelSvg(r,id,el){
+  const P=(a,q)=>[(q*Math.sin(a*Math.PI/180)).toFixed(2),(-q*Math.cos(a*Math.PI/180)).toFixed(2)];
+  const end=360*5-r*45+((id%29)-14),dur=4.2,fresh=el<dur;
+  const wedges=RL.map((_,i)=>{const a=P(i*45-22.5,96),b=P(i*45+22.5,96);
+    return `<path d="M0 0L${a[0]} ${a[1]}A96 96 0 0 1 ${b[0]} ${b[1]}Z" fill="${i%2?'#17694b':'#8f1d2c'}" stroke="#ffd35a" stroke-width="1.4"/><text transform="rotate(${i*45})" y="-77" text-anchor="middle" font-size="13" font-weight="700" fill="#fff7e0" opacity=".9">${i+1}</text>`}).join('');
+  return `<svg viewBox="-120 -120 240 240" role="img" aria-label="Roleta girando"><g class="wh" style="--end:${end}deg;${fresh?`animation:wheelspin ${dur}s cubic-bezier(.12,.7,.1,1) ${-el}s both`:`transform:rotate(${end}deg)`}">${wedges}</g><circle r="98" fill="none" stroke="#ffd35a" stroke-width="4"/><circle r="12" fill="#ffd35a" stroke="#7a5a00" stroke-width="2"/><polygon points="0,-88 -10,-114 10,-114" fill="#fff7e0" stroke="#7a5a00" stroke-width="2"/></svg>`;
+}
+function spin(el,opts,end,n=30,slow=false,cb){
+  if(slow){
+    let i=0;
+    const step=()=>{if(++i>=n){el.textContent=end;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');if(cb)cb();return}
+      el.textContent=opts[rnd(opts.length)];timer=setTimeout(step,70+210*(i/n)**2)};
+    step();return;
+  }
+let i=0;timer=setInterval(()=>{el.textContent=++i<30?opts[rnd(opts.length)]:end;if(i>=30){clearInterval(timer);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}},100)}
+function payHtml(p){
+  if(!p.show)return '<h1 class="pop">Lance válido!</h1><p>Preparando as combinações de pagamento…</p>';
+  const n=p.list.length,roll=S.cur.roll,k=n<=24?1:n<=48?.66:.56;
+  return `<p class="ph" style="font-size:${2.8*k}vw">${esc(who(p.k))} vai pagar ${money(p.v)}</p><h2 class="ph2" style="font-size:${4.6*k}vw">Combinações possíveis</h2>${roll>=0?`<p class="rn" style="font-size:${2.4*k}vw">Roleta: ${esc(rname(roll))}</p>`:''}<div class="tvc">${p.list.map((x,i)=>`<div class="cb${p.sel===i?' sel':''}"><b>${i+1}</b>${ctv(x)}</div>`).join('')}</div>`;
+}
+// Ajusta colunas e tamanho da letra medindo a tela: maior letra que cabe sem rolar.
+function fitCombos(){
+  const l=document.querySelector('#tvbox .tvc');if(!l)return;
+  const n=l.children.length,first=document.getElementById('tvbox').firstElementChild;
+  const W=innerWidth*0.94,maxF=Math.floor(Math.min(innerHeight*0.075,innerWidth*0.04));
+  let best=null;
+  for(let cols=1;cols<=6;cols++){
+    const lines=Math.ceil(n/cols);
+    l.style.gridTemplateColumns=`repeat(${cols},auto)`;l.style.gridTemplateRows=`repeat(${lines},auto)`;
+    let lo=9,hi=maxF,f=0;
+    while(lo<=hi){
+      const mid=(lo+hi)>>1;l.style.fontSize=mid+'px';
+      const r=l.getBoundingClientRect(),hdr=r.top-first.getBoundingClientRect().top;
+      if(r.width<=W&&hdr+r.height<=innerHeight*0.93){f=mid;lo=mid+1}else hi=mid-1;
+    }
+    if(f&&(!best||f>best.f))best={f,cols,lines};
+  }
+  if(!best)best={f:9,cols:6,lines:Math.ceil(n/6)};
+  l.style.fontSize=best.f+'px';l.style.gridTemplateColumns=`repeat(${best.cols},auto)`;l.style.gridTemplateRows=`repeat(${best.lines},auto)`;
+}
+const fit=n=>{for(const f of [10,9,8,7,6,5.5,5,4.5,4,3.5])if(Math.ceil(n/(88/(0.52*f)))*f*1.15<=46)return f;return 3};
+const WAIT='<h1 class="pop">Leilão de Natal</h1><p>🎄 Já vai começar 🎄</p>';
+function tv(){
+  const c=S.cur,d=S.draw,b=S.banner,o=S.tv,last=lastOffer();
+  const show=w=>{$('ban').className=w==='ban'?'on':'';$('vic').className=w==='vic'?'on':''};
+  if(S.refused&&S.refused.id!==lastRef){lastRef=S.refused.id;if(Date.now()-S.refused.id<10000){$('banp').textContent=who(S.refused.k)+', '+(S.refused.m||'confira as suas notas')+'.';show('ban');clearTimeout(bt);bt=setTimeout(()=>show(''),4500)}}
+  if(S.accepted&&S.accepted.id!==lastAcc){lastAcc=S.accepted.id;if(Date.now()-S.accepted.id<10000){$('vicp').textContent=(S.names[S.accepted.k]||'Kit '+(S.accepted.k+1))+', seu lance de '+money(S.accepted.v)+' é válido!';$('vicc').innerHTML=fall(['🎉','⭐','🎄','🎁'],40);show('vic');clearTimeout(bt);bt=setTimeout(()=>show(''),PAY_DELAY*1000)}}
+  $('proc').className=S.proc&&!o?'on':'';if(S.proc)$('procp').textContent='Conferindo o lance de '+money(S.proc.v);
+  const key=o?'o'+o.id:S.pay?'p'+S.pay.id+','+S.pay.sel+','+S.pay.show:d?'d'+d.id+'k'+d.kit:b?'w'+S.log.length:c.open?['r',S.log.length,c.offers.length,last,c.roll,c.rollId].join():'idle';
+  if(key===tvKey)return;
+  tvKey=key;clearInterval(timer);if(key[0]==='w')show('');
+  const txt=last?money(last):'';
+  const startRoll=!o&&!S.pay&&!d&&!b&&c.open&&c.rollId&&c.rollId!==lastRoll;
+  $('tvbox').innerHTML=o?(o.mode==='msg'?`<h1 class="pop" style="font-size:${fit(o.text.length)}vw">${esc(o.text)}</h1>`:o.mode==='rules'?rulesHtml(o.text):WAIT)
+   :S.pay?payHtml(S.pay)
+   :d?`<p>Vai até a mesa:</p><h1 id="who">${esc(d.name)}</h1>${d.kit===null?'<p>Escolha o seu kit!</p>':`<h2 class="pop">Kit ${d.kit+1}</h2>`}`
+   :b?`<p>${esc(b.prize)}${b.test?' (teste)':''}</p><h1 class="pop">${esc(S.names[b.k]||'Kit '+(b.k+1))}</h1><h2>Arrematou por ${money(b.v)}</h2>${fall(['🎉','⭐','🎄','🎁'],50)}`
+   :c.open?`<p>Prêmio ${won()+1}</p><h1 class="sm">${esc(c.prize.startsWith('?')?'Caixa misteriosa':c.prize||'Prêmio')}</h1>${c.rollId?`<h2 id="reel" class="pop rl">${rtv(c.roll)}</h2>`:''}${last?`<div class="offer pop" style="font-size:${Math.min(c.rollId?19:24,150/txt.length).toFixed(1)}vw">${txt}</div>`:`<h2 id="fz" ${startRoll?'hidden':''}>Façam seus lances</h2>`}`
+   :WAIT;
+  $('tv').classList.toggle('calm',!!(S.pay&&S.pay.show&&!o));
+  if(S.pay&&S.pay.show&&!o)fitCombos();
+  if(!o&&d&&d.kit===null)spin($('who'),list(S.people),d.name);
+  const wheel=on=>{$('wheel').className=on?'on':'';$('tvbox').classList.toggle('over',on)};
+  if(startRoll){
+    lastRoll=c.rollId;
+    spin($('reel'),RL.map((_,i)=>rtv(i)),rtv(c.roll),30,true,()=>{const f=$('fz');if(f){f.hidden=false;f.classList.add('pop')}});
+    $('wheel').innerHTML=wheelSvg(c.roll,c.rollId,0);wheel(true);clearTimeout(wt);wt=setTimeout(()=>wheel(false),6200);
+  }else if(o||S.pay||d||b||!c.open)wheel(false);
+}
+function startTv(){
+  if(!doc){$('st').textContent='A tela da TV precisa do armazenamento, indisponível aqui.';return}
+  document.body.className='tv';$('snow').innerHTML=fall(['❄','•'],40);lastRoll=S.cur.rollId||0;tv();
+  doc.onSnapshot(s=>{if(s.exists){load(s.data().json);tv()}},()=>{$('tvbox').textContent='Conexão perdida. Recarregue a página.'});
+}
+// Endereços: ...#tv abre direto como tela da TV; ...#central abre só a central do leiloeiro.
+const modo=()=>location.hash==='#tv'?'tv':location.hash==='#central'?'central':'';
+const MODO=modo();
+if(MODO==='central')$('gotv').hidden=true;
+if(MODO==='tv'){document.body.className='tv';$('tvbox').textContent='Conectando…'}
+addEventListener('hashchange',()=>{if(modo()!==MODO){try{location.reload()}catch(e){}}});
+$('gotv').onclick=startTv;
+addEventListener('resize',()=>{if(document.body.className==='tv'&&((S.tv&&S.tv.mode==='rules')||(S.pay&&S.pay.show))){tvKey='';tv()}});
+
+(async()=>{
+  const use=window.claude&&claude.use;
+  dl=use?await claude.use('downloads'):null;
+  const db=use?await claude.use('db'):null;
+  if(!db){$('st').textContent='Atenção: sem armazenamento nesta visualização. Os dados somem ao fechar.';if(MODO==='tv')$('tvbox').textContent='A tela da TV precisa do armazenamento, indisponível aqui.';return render()}
+  try{
+    const d=db.doc('leilao/estado'),s=await d.get();
+    if(s.exists)load(s.data().json);
+    else if(s.metadata&&s.metadata.fromCache)throw 0;
+    doc=d;$('st').textContent='Pronto. Comande tudo por uma só janela.';render();if(MODO==='tv')startTv();
+  }catch(e){$('st').textContent='Não foi possível ler os dados salvos. Recarregue a página.';if(MODO==='tv')$('tvbox').textContent='Não foi possível conectar. Recarregue a página.'}
+})();
+</script>
+
+</body></html>
